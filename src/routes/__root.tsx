@@ -83,6 +83,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:description", content: "Pet taxi, grooming, sitters, reminders and trusted partners — everything your pet needs in one friendly place." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "My Friend — All-in-one care for your pet" },
+      { name: "twitter:description", content: "Pet taxi, grooming, sitters, reminders and trusted partners — everything your pet needs in one friendly place." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/5f1657fc-e511-4807-80c7-efbb92e27086/id-preview-b1e32e4d--b73fade4-1523-4a85-b55b-e16993b811b1.lovable.app-1782741451209.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/5f1657fc-e511-4807-80c7-efbb92e27086/id-preview-b1e32e4d--b73fade4-1523-4a85-b55b-e16993b811b1.lovable.app-1782741451209.png" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
