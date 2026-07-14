@@ -16,6 +16,14 @@ dist-ssr
 .nitro
 *.local
 
+# Secrets — .env holds live Supabase credentials. .env.example is the tracked template.
+.env
+.env.*
+!.env.example
+
+# Vercel
+.vercel
+
 # Wrangler / Cloudflare
 .wrangler/
 .dev.vars

@@ -1,0 +1,200 @@
+import { Car, Scissors, Home, Shield, PawPrint, type LucideIcon } from "lucide-react";
+
+/**
+ * Anything that survives a JSON round trip.
+ *
+ * Server functions returning `unknown` fail TanStack Start's serializability
+ * check at compile time, so activity metadata (a jsonb column) is typed as this
+ * rather than Record<string, unknown>.
+ */
+export type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
+
+// Mirrors the enums in supabase/migrations. Keep in sync with the database —
+// these strings are the wire format, not display text.
+export type AppRole = "admin" | "customer" | "pet_taxi_driver" | "pet_groomer" | "pet_sitter";
+export type RoleStatus = "pending" | "approved" | "rejected";
+export type ServiceType = "pet_taxi" | "grooming" | "sitting";
+export type BookingStatus =
+  | "pending"
+  | "accepted"
+  | "in_progress"
+  | "completed"
+  | "cancelled"
+  | "declined";
+
+export const PROVIDER_ROLES = ["pet_taxi_driver", "pet_groomer", "pet_sitter"] as const;
+export type ProviderRole = (typeof PROVIDER_ROLES)[number];
+
+export const isProviderRole = (role: AppRole): role is ProviderRole =>
+  (PROVIDER_ROLES as readonly string[]).includes(role);
+
+/** The one place that maps a provider role to the service they fulfil. */
+export const SERVICE_FOR_ROLE: Record<ProviderRole, ServiceType> = {
+  pet_taxi_driver: "pet_taxi",
+  pet_groomer: "grooming",
+  pet_sitter: "sitting",
+};
+
+export const ROLE_FOR_SERVICE: Record<ServiceType, ProviderRole> = {
+  pet_taxi: "pet_taxi_driver",
+  grooming: "pet_groomer",
+  sitting: "pet_sitter",
+};
+
+type ServiceMeta = {
+  label: string;
+  tagline: string;
+  icon: LucideIcon;
+  /** Tailwind classes for the icon tile. Pulled from the landing page palette. */
+  tile: string;
+  /** Does this service need a pickup + drop-off pair? */
+  needsRoute: boolean;
+};
+
+export const SERVICES: Record<ServiceType, ServiceMeta> = {
+  pet_taxi: {
+    label: "Pet Taxi",
+    tagline: "Safe, comfy rides with pet-friendly drivers.",
+    icon: Car,
+    tile: "bg-primary/10 text-primary",
+    needsRoute: true,
+  },
+  grooming: {
+    label: "Grooming",
+    tagline: "Bathing, trims and nails at trusted salons.",
+    icon: Scissors,
+    tile: "bg-secondary/10 text-secondary",
+    needsRoute: false,
+  },
+  sitting: {
+    label: "Pet Sitter",
+    tagline: "Background-checked sitters, in your home.",
+    icon: Home,
+    tile: "bg-accent/20 text-foreground",
+    needsRoute: false,
+  },
+};
+
+export const SERVICE_LIST = Object.keys(SERVICES) as ServiceType[];
+
+type RoleMeta = {
+  label: string;
+  /** Shown on the signup form under each role option. */
+  blurb: string;
+  icon: LucideIcon;
+  /** Where this role lands after logging in. */
+  home: string;
+};
+
+export const ROLES: Record<AppRole, RoleMeta> = {
+  admin: {
+    label: "Admin",
+    blurb: "Oversees accounts, approvals and every booking.",
+    icon: Shield,
+    home: "/admin",
+  },
+  customer: {
+    label: "Pet parent",
+    blurb: "Book taxis, grooming and sitters for your pets.",
+    icon: PawPrint,
+    home: "/app",
+  },
+  pet_taxi_driver: {
+    label: "Pet taxi driver",
+    blurb: "Drive pets to vets, salons and home again.",
+    icon: Car,
+    home: "/provider",
+  },
+  pet_groomer: {
+    label: "Pet groomer",
+    blurb: "Take grooming appointments from local pet parents.",
+    icon: Scissors,
+    home: "/provider",
+  },
+  pet_sitter: {
+    label: "Pet sitter",
+    blurb: "Look after pets while their humans are away.",
+    icon: Home,
+    home: "/provider",
+  },
+};
+
+/** Roles a person may pick on the signup form. Admin is granted, never chosen. */
+export const SIGNUP_ROLES: AppRole[] = ["customer", "pet_taxi_driver", "pet_groomer", "pet_sitter"];
+
+type StatusMeta = { label: string; className: string };
+
+export const BOOKING_STATUS: Record<BookingStatus, StatusMeta> = {
+  pending: {
+    label: "Looking for a pro",
+    className: "bg-muted text-muted-foreground border-border",
+  },
+  accepted: { label: "Confirmed", className: "bg-secondary/15 text-secondary border-secondary/30" },
+  in_progress: { label: "In progress", className: "bg-primary/15 text-primary border-primary/30" },
+  completed: {
+    label: "Completed",
+    className: "bg-accent/25 text-accent-foreground border-accent/40",
+  },
+  cancelled: {
+    label: "Cancelled",
+    className: "bg-destructive/10 text-destructive border-destructive/25",
+  },
+  declined: {
+    label: "Back in the pool",
+    className: "bg-muted text-muted-foreground border-border",
+  },
+};
+
+export const ROLE_STATUS: Record<RoleStatus, StatusMeta> = {
+  pending: {
+    label: "Awaiting approval",
+    className: "bg-primary/15 text-primary border-primary/30",
+  },
+  approved: {
+    label: "Approved",
+    className: "bg-accent/25 text-accent-foreground border-accent/40",
+  },
+  rejected: {
+    label: "Rejected",
+    className: "bg-destructive/10 text-destructive border-destructive/25",
+  },
+};
+
+/** Human-readable label for the admin activity feed. */
+export function describeActivity(eventType: string): string {
+  const known: Record<string, string> = {
+    signup: "Created an account",
+    login: "Logged in",
+    logout: "Logged out",
+    page_view: "Viewed a page",
+    pet_added: "Added a pet",
+    pet_removed: "Removed a pet",
+    booking_started: "Started a booking",
+    booking_created: "Placed a booking",
+    booking_accepted: "Booking was accepted",
+    booking_in_progress: "Booking started",
+    booking_completed: "Booking completed",
+    booking_cancelled: "Cancelled a booking",
+    booking_declined: "Booking returned to the pool",
+    profile_updated: "Updated their profile",
+    role_approved: "Was approved as a provider",
+    role_rejected: "Provider application rejected",
+  };
+  if (known[eventType]) return known[eventType];
+  // Fall back to a readable version of an unknown event rather than a raw slug.
+  return eventType.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+}
+
+export function petEmoji(species?: string | null): string {
+  const s = (species ?? "").toLowerCase();
+  if (s.includes("cat")) return "🐱";
+  if (s.includes("bird") || s.includes("parrot")) return "🐦";
+  if (s.includes("rabbit") || s.includes("bunny")) return "🐰";
+  if (s.includes("hamster") || s.includes("guinea")) return "🐹";
+  return "🐶";
+}
+
+export function formatMoney(cents?: number | null): string | null {
+  if (cents == null) return null;
+  return `$${(cents / 100).toFixed(2)}`;
+}

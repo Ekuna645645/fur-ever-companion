@@ -9,38 +9,205 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SignupRouteImport } from './routes/signup'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as AuthedRouteImport } from './routes/_authed'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthedProviderIndexRouteImport } from './routes/_authed/provider/index'
+import { Route as AuthedAppIndexRouteImport } from './routes/_authed/app/index'
+import { Route as AuthedAdminIndexRouteImport } from './routes/_authed/admin/index'
+import { Route as AuthedAppPetsRouteImport } from './routes/_authed/app/pets'
+import { Route as AuthedAppBookRouteImport } from './routes/_authed/app/book'
+import { Route as AuthedAdminBookingsRouteImport } from './routes/_authed/admin/bookings'
+import { Route as AuthedAdminActivityRouteImport } from './routes/_authed/admin/activity'
+import { Route as AuthedAdminUsersIndexRouteImport } from './routes/_authed/admin/users/index'
+import { Route as AuthedAdminUsersUserIdRouteImport } from './routes/_authed/admin/users/$userId'
 
+const SignupRoute = SignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthedRoute = AuthedRouteImport.update({
+  id: '/_authed',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthedProviderIndexRoute = AuthedProviderIndexRouteImport.update({
+  id: '/provider/',
+  path: '/provider/',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedAppIndexRoute = AuthedAppIndexRouteImport.update({
+  id: '/app/',
+  path: '/app/',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedAdminIndexRoute = AuthedAdminIndexRouteImport.update({
+  id: '/admin/',
+  path: '/admin/',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedAppPetsRoute = AuthedAppPetsRouteImport.update({
+  id: '/app/pets',
+  path: '/app/pets',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedAppBookRoute = AuthedAppBookRouteImport.update({
+  id: '/app/book',
+  path: '/app/book',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedAdminBookingsRoute = AuthedAdminBookingsRouteImport.update({
+  id: '/admin/bookings',
+  path: '/admin/bookings',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedAdminActivityRoute = AuthedAdminActivityRouteImport.update({
+  id: '/admin/activity',
+  path: '/admin/activity',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedAdminUsersIndexRoute = AuthedAdminUsersIndexRouteImport.update({
+  id: '/admin/users/',
+  path: '/admin/users/',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedAdminUsersUserIdRoute = AuthedAdminUsersUserIdRouteImport.update({
+  id: '/admin/users/$userId',
+  path: '/admin/users/$userId',
+  getParentRoute: () => AuthedRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/login': typeof LoginRoute
+  '/signup': typeof SignupRoute
+  '/admin/activity': typeof AuthedAdminActivityRoute
+  '/admin/bookings': typeof AuthedAdminBookingsRoute
+  '/app/book': typeof AuthedAppBookRoute
+  '/app/pets': typeof AuthedAppPetsRoute
+  '/admin/': typeof AuthedAdminIndexRoute
+  '/app/': typeof AuthedAppIndexRoute
+  '/provider/': typeof AuthedProviderIndexRoute
+  '/admin/users/$userId': typeof AuthedAdminUsersUserIdRoute
+  '/admin/users/': typeof AuthedAdminUsersIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/login': typeof LoginRoute
+  '/signup': typeof SignupRoute
+  '/admin/activity': typeof AuthedAdminActivityRoute
+  '/admin/bookings': typeof AuthedAdminBookingsRoute
+  '/app/book': typeof AuthedAppBookRoute
+  '/app/pets': typeof AuthedAppPetsRoute
+  '/admin': typeof AuthedAdminIndexRoute
+  '/app': typeof AuthedAppIndexRoute
+  '/provider': typeof AuthedProviderIndexRoute
+  '/admin/users/$userId': typeof AuthedAdminUsersUserIdRoute
+  '/admin/users': typeof AuthedAdminUsersIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authed': typeof AuthedRouteWithChildren
+  '/login': typeof LoginRoute
+  '/signup': typeof SignupRoute
+  '/_authed/admin/activity': typeof AuthedAdminActivityRoute
+  '/_authed/admin/bookings': typeof AuthedAdminBookingsRoute
+  '/_authed/app/book': typeof AuthedAppBookRoute
+  '/_authed/app/pets': typeof AuthedAppPetsRoute
+  '/_authed/admin/': typeof AuthedAdminIndexRoute
+  '/_authed/app/': typeof AuthedAppIndexRoute
+  '/_authed/provider/': typeof AuthedProviderIndexRoute
+  '/_authed/admin/users/$userId': typeof AuthedAdminUsersUserIdRoute
+  '/_authed/admin/users/': typeof AuthedAdminUsersIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/signup'
+    | '/admin/activity'
+    | '/admin/bookings'
+    | '/app/book'
+    | '/app/pets'
+    | '/admin/'
+    | '/app/'
+    | '/provider/'
+    | '/admin/users/$userId'
+    | '/admin/users/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/login'
+    | '/signup'
+    | '/admin/activity'
+    | '/admin/bookings'
+    | '/app/book'
+    | '/app/pets'
+    | '/admin'
+    | '/app'
+    | '/provider'
+    | '/admin/users/$userId'
+    | '/admin/users'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authed'
+    | '/login'
+    | '/signup'
+    | '/_authed/admin/activity'
+    | '/_authed/admin/bookings'
+    | '/_authed/app/book'
+    | '/_authed/app/pets'
+    | '/_authed/admin/'
+    | '/_authed/app/'
+    | '/_authed/provider/'
+    | '/_authed/admin/users/$userId'
+    | '/_authed/admin/users/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthedRoute: typeof AuthedRouteWithChildren
+  LoginRoute: typeof LoginRoute
+  SignupRoute: typeof SignupRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/signup': {
+      id: '/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authed': {
+      id: '/_authed'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -48,11 +215,104 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authed/provider/': {
+      id: '/_authed/provider/'
+      path: '/provider'
+      fullPath: '/provider/'
+      preLoaderRoute: typeof AuthedProviderIndexRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/app/': {
+      id: '/_authed/app/'
+      path: '/app'
+      fullPath: '/app/'
+      preLoaderRoute: typeof AuthedAppIndexRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/admin/': {
+      id: '/_authed/admin/'
+      path: '/admin'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AuthedAdminIndexRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/app/pets': {
+      id: '/_authed/app/pets'
+      path: '/app/pets'
+      fullPath: '/app/pets'
+      preLoaderRoute: typeof AuthedAppPetsRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/app/book': {
+      id: '/_authed/app/book'
+      path: '/app/book'
+      fullPath: '/app/book'
+      preLoaderRoute: typeof AuthedAppBookRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/admin/bookings': {
+      id: '/_authed/admin/bookings'
+      path: '/admin/bookings'
+      fullPath: '/admin/bookings'
+      preLoaderRoute: typeof AuthedAdminBookingsRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/admin/activity': {
+      id: '/_authed/admin/activity'
+      path: '/admin/activity'
+      fullPath: '/admin/activity'
+      preLoaderRoute: typeof AuthedAdminActivityRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/admin/users/': {
+      id: '/_authed/admin/users/'
+      path: '/admin/users'
+      fullPath: '/admin/users/'
+      preLoaderRoute: typeof AuthedAdminUsersIndexRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/admin/users/$userId': {
+      id: '/_authed/admin/users/$userId'
+      path: '/admin/users/$userId'
+      fullPath: '/admin/users/$userId'
+      preLoaderRoute: typeof AuthedAdminUsersUserIdRouteImport
+      parentRoute: typeof AuthedRoute
+    }
   }
 }
 
+interface AuthedRouteChildren {
+  AuthedAdminActivityRoute: typeof AuthedAdminActivityRoute
+  AuthedAdminBookingsRoute: typeof AuthedAdminBookingsRoute
+  AuthedAppBookRoute: typeof AuthedAppBookRoute
+  AuthedAppPetsRoute: typeof AuthedAppPetsRoute
+  AuthedAdminIndexRoute: typeof AuthedAdminIndexRoute
+  AuthedAppIndexRoute: typeof AuthedAppIndexRoute
+  AuthedProviderIndexRoute: typeof AuthedProviderIndexRoute
+  AuthedAdminUsersUserIdRoute: typeof AuthedAdminUsersUserIdRoute
+  AuthedAdminUsersIndexRoute: typeof AuthedAdminUsersIndexRoute
+}
+
+const AuthedRouteChildren: AuthedRouteChildren = {
+  AuthedAdminActivityRoute: AuthedAdminActivityRoute,
+  AuthedAdminBookingsRoute: AuthedAdminBookingsRoute,
+  AuthedAppBookRoute: AuthedAppBookRoute,
+  AuthedAppPetsRoute: AuthedAppPetsRoute,
+  AuthedAdminIndexRoute: AuthedAdminIndexRoute,
+  AuthedAppIndexRoute: AuthedAppIndexRoute,
+  AuthedProviderIndexRoute: AuthedProviderIndexRoute,
+  AuthedAdminUsersUserIdRoute: AuthedAdminUsersUserIdRoute,
+  AuthedAdminUsersIndexRoute: AuthedAdminUsersIndexRoute,
+}
+
+const AuthedRouteWithChildren =
+  AuthedRoute._addFileChildren(AuthedRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthedRoute: AuthedRouteWithChildren,
+  LoginRoute: LoginRoute,
+  SignupRoute: SignupRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

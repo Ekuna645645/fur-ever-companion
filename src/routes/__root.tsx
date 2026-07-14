@@ -11,6 +11,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { sessionQuery } from "../lib/session";
 
 function NotFoundComponent() {
   return (
@@ -73,26 +74,57 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  // Resolve "who is this" once per navigation and hand it down as route context,
+  // so guards and components read the same answer instead of each re-fetching.
+  // ensureQueryData caches it, so client-side navigation doesn't re-hit the
+  // auth server every time.
+  beforeLoad: async ({ context }) => {
+    const user = await context.queryClient.ensureQueryData(sessionQuery);
+    return { user };
+  },
   head: () => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "My Friend — All-in-one care for your pet" },
-      { name: "description", content: "Pet taxi, grooming, sitters, reminders and trusted partners — everything your pet needs in one friendly place." },
+      {
+        name: "description",
+        content:
+          "Pet taxi, grooming, sitters, reminders and trusted partners — everything your pet needs in one friendly place.",
+      },
       { property: "og:title", content: "My Friend — All-in-one care for your pet" },
-      { property: "og:description", content: "Pet taxi, grooming, sitters, reminders and trusted partners — everything your pet needs in one friendly place." },
+      {
+        property: "og:description",
+        content:
+          "Pet taxi, grooming, sitters, reminders and trusted partners — everything your pet needs in one friendly place.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "My Friend — All-in-one care for your pet" },
-      { name: "twitter:description", content: "Pet taxi, grooming, sitters, reminders and trusted partners — everything your pet needs in one friendly place." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/5f1657fc-e511-4807-80c7-efbb92e27086/id-preview-b1e32e4d--b73fade4-1523-4a85-b55b-e16993b811b1.lovable.app-1782741451209.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/5f1657fc-e511-4807-80c7-efbb92e27086/id-preview-b1e32e4d--b73fade4-1523-4a85-b55b-e16993b811b1.lovable.app-1782741451209.png" },
+      {
+        name: "twitter:description",
+        content:
+          "Pet taxi, grooming, sitters, reminders and trusted partners — everything your pet needs in one friendly place.",
+      },
+      {
+        property: "og:image",
+        content:
+          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/5f1657fc-e511-4807-80c7-efbb92e27086/id-preview-b1e32e4d--b73fade4-1523-4a85-b55b-e16993b811b1.lovable.app-1782741451209.png",
+      },
+      {
+        name: "twitter:image",
+        content:
+          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/5f1657fc-e511-4807-80c7-efbb92e27086/id-preview-b1e32e4d--b73fade4-1523-4a85-b55b-e16993b811b1.lovable.app-1782741451209.png",
+      },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap",
+      },
     ],
   }),
   shellComponent: RootShell,

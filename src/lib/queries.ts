@@ -1,0 +1,80 @@
+import { queryOptions } from "@tanstack/react-query";
+
+import { listAvailableJobs, listBookingEvents, listMyBookings, listMyJobs } from "@/rpc/bookings";
+import { listMyPets } from "@/rpc/pets";
+import {
+  getAdminStats,
+  getUserDetail,
+  listAllBookings,
+  listPendingApprovals,
+  listRecentActivity,
+  listUsers,
+} from "@/rpc/admin";
+
+// Every route reads its data through one of these. Keeping the query keys in a
+// single file is what makes invalidation predictable: a mutation invalidates a
+// key it can see, not a string it guessed.
+
+export const myBookingsQuery = queryOptions({
+  queryKey: ["bookings", "mine"],
+  queryFn: () => listMyBookings(),
+});
+
+export const myPetsQuery = queryOptions({
+  queryKey: ["pets", "mine"],
+  queryFn: () => listMyPets(),
+});
+
+export const bookingEventsQuery = (bookingId: string) =>
+  queryOptions({
+    queryKey: ["bookings", "events", bookingId],
+    queryFn: () => listBookingEvents({ data: { bookingId } }),
+  });
+
+/**
+ * The job pool is the one screen where staleness costs money: two providers
+ * staring at a job that one of them already took. Poll it.
+ */
+export const availableJobsQuery = queryOptions({
+  queryKey: ["jobs", "pool"],
+  queryFn: () => listAvailableJobs(),
+  refetchInterval: 15_000,
+  refetchOnWindowFocus: true,
+});
+
+export const myJobsQuery = queryOptions({
+  queryKey: ["jobs", "mine"],
+  queryFn: () => listMyJobs(),
+});
+
+export const adminStatsQuery = queryOptions({
+  queryKey: ["admin", "stats"],
+  queryFn: () => getAdminStats(),
+});
+
+export const adminUsersQuery = queryOptions({
+  queryKey: ["admin", "users"],
+  queryFn: () => listUsers(),
+});
+
+export const adminApprovalsQuery = queryOptions({
+  queryKey: ["admin", "approvals"],
+  queryFn: () => listPendingApprovals(),
+});
+
+export const adminBookingsQuery = queryOptions({
+  queryKey: ["admin", "bookings"],
+  queryFn: () => listAllBookings(),
+});
+
+export const adminActivityQuery = queryOptions({
+  queryKey: ["admin", "activity"],
+  queryFn: () => listRecentActivity(),
+  refetchInterval: 30_000,
+});
+
+export const userDetailQuery = (userId: string) =>
+  queryOptions({
+    queryKey: ["admin", "user", userId],
+    queryFn: () => getUserDetail({ data: { userId } }),
+  });
