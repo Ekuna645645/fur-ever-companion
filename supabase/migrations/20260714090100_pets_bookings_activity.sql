@@ -11,7 +11,10 @@ create type public.booking_status as enum (
 
 create table public.pets (
   id uuid primary key default gen_random_uuid(),
-  owner_id uuid not null references auth.users (id) on delete cascade,
+  -- Defaults to the caller so an insert can never land a pet under the wrong
+  -- owner. The RLS with-check pins it to auth.uid() regardless; this just makes
+  -- the common insert path (owner omitted) do the right thing instead of failing.
+  owner_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
   name text not null,
   species text,
   breed text,
@@ -35,7 +38,7 @@ $$;
 create table public.bookings (
   id uuid primary key default gen_random_uuid(),
   ref text not null unique default public.generate_booking_ref(),
-  customer_id uuid not null references auth.users (id) on delete cascade,
+  customer_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
   provider_id uuid references auth.users (id) on delete set null,
   pet_id uuid references public.pets (id) on delete set null,
   service public.service_type not null,

@@ -32,7 +32,7 @@ create index notifications_unread_idx on public.notifications (user_id)
 
 create table public.reminders (
   id uuid primary key default gen_random_uuid(),
-  owner_id uuid not null references auth.users (id) on delete cascade,
+  owner_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
   pet_id uuid references public.pets (id) on delete cascade,
   kind public.reminder_kind not null default 'other',
   title text not null,

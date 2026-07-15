@@ -4,9 +4,16 @@
 -- so the RLS policies on the underlying tables still apply. Without it a view
 -- runs as its owner and would happily leak every user's data to anyone.
 
+-- One row per user, not per role. A user can hold several roles (the admin who
+-- is also a customer), so this collapses to a single "primary" role using the
+-- same precedence as the app's session logic: admin, then an approved provider
+-- role, then a pending provider application, then customer. Without the
+-- collapse the admin appears twice in the accounts list, getAdminStats
+-- double-counts, and getUserDetail's .maybeSingle() throws on any multi-role
+-- account.
 create or replace view public.user_overview
 with (security_invoker = on) as
-select
+select distinct on (p.id)
   p.id,
   p.email,
   p.full_name,
@@ -23,7 +30,16 @@ select
   (select count(*) from public.activity_events a where a.user_id = p.id) as activity_count,
   (select max(a.created_at) from public.activity_events a where a.user_id = p.id) as last_activity_at
 from public.profiles p
-left join public.user_roles ur on ur.user_id = p.id;
+left join public.user_roles ur on ur.user_id = p.id
+order by
+  p.id,
+  case
+    when ur.role = 'admin' and ur.status = 'approved' then 0
+    when ur.role in ('pet_taxi_driver', 'pet_groomer', 'pet_sitter') and ur.status = 'approved' then 1
+    when ur.role in ('pet_taxi_driver', 'pet_groomer', 'pet_sitter') then 2
+    when ur.role = 'customer' then 3
+    else 4
+  end;
 
 -- Bookings with the customer/provider/pet names already resolved, so the admin
 -- table and the provider job cards don't each re-invent the joins.
