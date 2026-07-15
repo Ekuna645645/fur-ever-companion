@@ -1,4 +1,19 @@
-import { Car, Scissors, Home, Shield, PawPrint, type LucideIcon } from "lucide-react";
+import {
+  Bell,
+  Car,
+  Footprints,
+  GraduationCap,
+  Heart,
+  Home,
+  PawPrint,
+  Scissors,
+  Shield,
+  Stethoscope,
+  Store,
+  Syringe,
+  Utensils,
+  type LucideIcon,
+} from "lucide-react";
 
 /**
  * Anything that survives a JSON round trip.
@@ -183,6 +198,68 @@ export function describeActivity(eventType: string): string {
   if (known[eventType]) return known[eventType];
   // Fall back to a readable version of an unknown event rather than a raw slug.
   return eventType.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+}
+
+// --- Notifications, reminders and the partner directory --------------------
+
+export type NotificationKind = "booking" | "account" | "reminder";
+export type ReminderKind = "vaccine" | "meal" | "walk" | "grooming" | "vet" | "other";
+export type PartnerKind = "veterinarian" | "salon" | "trainer" | "store" | "other";
+
+export const REMINDERS: Record<ReminderKind, { label: string; icon: LucideIcon; tile: string }> = {
+  vaccine: { label: "Vaccine", icon: Syringe, tile: "bg-secondary/10 text-secondary" },
+  meal: { label: "Food", icon: Utensils, tile: "bg-primary/10 text-primary" },
+  walk: { label: "Walk", icon: Footprints, tile: "bg-accent/20 text-accent-foreground" },
+  grooming: { label: "Grooming", icon: Scissors, tile: "bg-secondary/10 text-secondary" },
+  vet: { label: "Vet visit", icon: Stethoscope, tile: "bg-primary/10 text-primary" },
+  other: { label: "Other", icon: Bell, tile: "bg-muted text-muted-foreground" },
+};
+
+export const REMINDER_LIST = Object.keys(REMINDERS) as ReminderKind[];
+
+export const PARTNERS: Record<PartnerKind, { label: string; icon: LucideIcon; tile: string }> = {
+  veterinarian: {
+    label: "Veterinarian",
+    icon: Stethoscope,
+    tile: "bg-secondary/10 text-secondary",
+  },
+  salon: { label: "Salon", icon: Scissors, tile: "bg-primary/10 text-primary" },
+  trainer: { label: "Trainer", icon: GraduationCap, tile: "bg-accent/20 text-accent-foreground" },
+  store: { label: "Store", icon: Store, tile: "bg-secondary/10 text-secondary" },
+  other: { label: "Partner", icon: Heart, tile: "bg-muted text-muted-foreground" },
+};
+
+export const PARTNER_LIST = Object.keys(PARTNERS) as PartnerKind[];
+
+/** "in 2 days", "today at 6:00 PM", "3 days ago" — the mockup's reminder voice. */
+export function relativeWhen(iso: string): string {
+  const target = new Date(iso).getTime();
+  const diffMs = target - Date.now();
+  const day = 86_400_000;
+  const days = Math.round(diffMs / day);
+
+  const time = new Date(iso).toLocaleTimeString(undefined, {
+    hour: "numeric",
+    minute: "2-digit",
+  });
+
+  if (Math.abs(diffMs) < day && new Date(iso).getDate() === new Date().getDate()) {
+    return `today at ${time}`;
+  }
+  if (days === 1) return `tomorrow at ${time}`;
+  if (days === -1) return `yesterday at ${time}`;
+  if (days > 1 && days <= 14) return `in ${days} days`;
+  if (days < -1 && days >= -14) return `${Math.abs(days)} days ago`;
+
+  return new Date(iso).toLocaleDateString(undefined, {
+    day: "numeric",
+    month: "short",
+    year: days > 300 || days < -300 ? "numeric" : undefined,
+  });
+}
+
+export function isOverdue(iso: string, doneAt: string | null): boolean {
+  return !doneAt && new Date(iso).getTime() < Date.now();
 }
 
 export function petEmoji(species?: string | null): string {

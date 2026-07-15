@@ -10,6 +10,8 @@ import {
   listRecentActivity,
   listUsers,
 } from "@/rpc/admin";
+import { countUnread, listNotifications, listReminders } from "@/rpc/notifications";
+import { listAllPartners, listPartners } from "@/rpc/partners";
 
 // Every route reads its data through one of these. Keeping the query keys in a
 // single file is what makes invalidation predictable: a mutation invalidates a
@@ -78,3 +80,33 @@ export const userDetailQuery = (userId: string) =>
     queryKey: ["admin", "user", userId],
     queryFn: () => getUserDetail({ data: { userId } }),
   });
+
+export const notificationsQuery = queryOptions({
+  queryKey: ["notifications", "list"],
+  queryFn: () => listNotifications(),
+});
+
+/** Feeds the unread dot in the nav, so it polls. */
+export const unreadCountQuery = queryOptions({
+  queryKey: ["notifications", "unread"],
+  queryFn: () => countUnread(),
+  refetchInterval: 30_000,
+  refetchOnWindowFocus: true,
+});
+
+export const remindersQuery = queryOptions({
+  queryKey: ["reminders", "mine"],
+  queryFn: () => listReminders(),
+});
+
+/** Active partners only — used by the public landing page and the customer view. */
+export const partnersQuery = queryOptions({
+  queryKey: ["partners", "active"],
+  queryFn: () => listPartners(),
+});
+
+/** Admin view, including de-activated partners. */
+export const allPartnersQuery = queryOptions({
+  queryKey: ["partners", "all"],
+  queryFn: () => listAllPartners(),
+});

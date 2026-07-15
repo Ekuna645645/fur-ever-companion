@@ -13,13 +13,14 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import { DashboardShell, PageHeader, EmptyState, type NavItem } from "@/components/dashboard-shell";
+import { DashboardShell, PageHeader, EmptyState } from "@/components/dashboard-shell";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { badgeVariants } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { adminActivityQuery } from "@/lib/queries";
+import { ADMIN_NAV } from "@/lib/nav";
 import { describeActivity } from "@/lib/domain";
 import { cn } from "@/lib/utils";
 import type { ActivityRow } from "@/rpc/admin";
@@ -32,13 +33,6 @@ export const Route = createFileRoute("/_authed/admin/activity")({
   },
   component: AdminActivity,
 });
-
-const ADMIN_NAV: NavItem[] = [
-  { to: "/admin", label: "Overview" },
-  { to: "/admin/users", label: "Accounts" },
-  { to: "/admin/bookings", label: "Bookings" },
-  { to: "/admin/activity", label: "Activity" },
-];
 
 /** The feed carries the person's name alongside the raw event. */
 type FeedRow = ActivityRow & { full_name: string | null; email: string | null };

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { CheckCircle2, Inbox, PawPrint, PlayCircle, TriangleAlert, Undo2 } from "lucide-react";
 
-import { DashboardShell, EmptyState, PageHeader, type NavItem } from "@/components/dashboard-shell";
+import { DashboardShell, EmptyState, PageHeader } from "@/components/dashboard-shell";
 import { BookingCard } from "@/components/booking-card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { ROLES, SERVICES, SERVICE_FOR_ROLE, isProviderRole, type ProviderRole } from "@/lib/domain";
 import { availableJobsQuery, myJobsQuery } from "@/lib/queries";
+import { PROVIDER_NAV } from "@/lib/nav";
 import { acceptJob, setBookingStatus, type BookingRow } from "@/rpc/bookings";
 
 export const Route = createFileRoute("/_authed/provider/")({
@@ -36,8 +37,6 @@ export const Route = createFileRoute("/_authed/provider/")({
   },
   component: ProviderDesk,
 });
-
-const PROVIDER_NAV: NavItem[] = [{ to: "/provider", label: "Job board" }];
 
 type JobStatus = "in_progress" | "completed" | "declined";
 

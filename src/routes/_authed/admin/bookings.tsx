@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { CalendarX, Search, TriangleAlert } from "lucide-react";
 
-import { DashboardShell, EmptyState, PageHeader, type NavItem } from "@/components/dashboard-shell";
+import { DashboardShell, EmptyState, PageHeader } from "@/components/dashboard-shell";
 import { BookingCard } from "@/components/booking-card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { adminBookingsQuery } from "@/lib/queries";
+import { ADMIN_NAV } from "@/lib/nav";
 import { BOOKING_STATUS, SERVICES } from "@/lib/domain";
 import type { BookingStatus, ServiceType } from "@/lib/domain";
 import { cn } from "@/lib/utils";
@@ -29,13 +30,6 @@ export const Route = createFileRoute("/_authed/admin/bookings")({
   },
   component: AdminBookings,
 });
-
-const ADMIN_NAV: NavItem[] = [
-  { to: "/admin", label: "Overview" },
-  { to: "/admin/users", label: "Accounts" },
-  { to: "/admin/bookings", label: "Bookings" },
-  { to: "/admin/activity", label: "Activity" },
-];
 
 const STATUS_KEYS = Object.keys(BOOKING_STATUS) as BookingStatus[];
 const SERVICE_KEYS = Object.keys(SERVICES) as ServiceType[];

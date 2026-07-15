@@ -21,15 +21,10 @@ import {
 import { DashboardShell, EmptyState, PageHeader } from "@/components/dashboard-shell";
 import { BookingCard, formatWhen } from "@/components/booking-card";
 import { myBookingsQuery } from "@/lib/queries";
+import { CUSTOMER_NAV } from "@/lib/nav";
 import { setBookingStatus } from "@/rpc/bookings";
 import { ROLES, SERVICES } from "@/lib/domain";
 import type { BookingRow } from "@/rpc/bookings";
-
-const CUSTOMER_NAV = [
-  { to: "/app", label: "My bookings" },
-  { to: "/app/book", label: "Book a service" },
-  { to: "/app/pets", label: "My pets" },
-];
 
 /** A booking is "done with" once it lands in one of these. */
 const CLOSED_STATUSES = ["completed", "cancelled"] as const;

@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { myPetsQuery } from "@/lib/queries";
+import { CUSTOMER_NAV } from "@/lib/nav";
 import { SERVICES, SERVICE_LIST, petEmoji } from "@/lib/domain";
 import type { ServiceType } from "@/lib/domain";
 import { createBooking } from "@/rpc/bookings";
@@ -22,12 +23,6 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authed/app/book")({
   component: BookPage,
 });
-
-const CUSTOMER_NAV = [
-  { to: "/app", label: "My bookings" },
-  { to: "/app/book", label: "Book a service" },
-  { to: "/app/pets", label: "My pets" },
-];
 
 type Confirmation = {
   ref: string;

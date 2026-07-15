@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { PawPrint, Plus, StickyNote, Trash2 } from "lucide-react";
 
-import { DashboardShell, EmptyState, PageHeader, type NavItem } from "@/components/dashboard-shell";
+import { DashboardShell, EmptyState, PageHeader } from "@/components/dashboard-shell";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
   AlertDialog,
@@ -24,18 +24,13 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { myPetsQuery } from "@/lib/queries";
+import { CUSTOMER_NAV } from "@/lib/nav";
 import { petEmoji } from "@/lib/domain";
 import { addPet, removePet, type PetRow } from "@/rpc/pets";
 
 export const Route = createFileRoute("/_authed/app/pets")({
   component: PetsPage,
 });
-
-const NAV: NavItem[] = [
-  { to: "/app", label: "My bookings" },
-  { to: "/app/book", label: "Book a service" },
-  { to: "/app/pets", label: "My pets" },
-];
 
 const EMPTY_FORM = { name: "", species: "", breed: "", age: "", notes: "" };
 
@@ -125,7 +120,7 @@ function PetsPage() {
   if (!user) return null;
 
   return (
-    <DashboardShell user={user} nav={NAV}>
+    <DashboardShell user={user} nav={CUSTOMER_NAV}>
       <PageHeader
         title="My pets"
         subtitle="Everyone you'd move mountains for, in one place."

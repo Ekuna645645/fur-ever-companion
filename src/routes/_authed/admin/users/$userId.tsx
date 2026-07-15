@@ -38,6 +38,7 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { userDetailQuery } from "@/lib/queries";
+import { ADMIN_NAV } from "@/lib/nav";
 import { decideApplication } from "@/rpc/admin";
 import { ROLES, ROLE_STATUS, describeActivity, isProviderRole } from "@/lib/domain";
 import type { ActivityRow, UserOverviewRow } from "@/rpc/admin";
@@ -50,13 +51,6 @@ export const Route = createFileRoute("/_authed/admin/users/$userId")({
   },
   component: AdminUserDetail,
 });
-
-const ADMIN_NAV = [
-  { to: "/admin", label: "Overview" },
-  { to: "/admin/users", label: "Accounts" },
-  { to: "/admin/bookings", label: "Bookings" },
-  { to: "/admin/activity", label: "Activity" },
-];
 
 function initials(row: UserOverviewRow): string {
   const source = row.full_name?.trim() || row.email?.trim() || "?";

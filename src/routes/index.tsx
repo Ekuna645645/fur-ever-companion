@@ -1,8 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Car,
   Scissors,
@@ -13,9 +15,6 @@ import {
   PawPrint,
   Menu,
   X,
-  Stethoscope,
-  Store,
-  GraduationCap,
   CalendarCheck,
   ShieldCheck,
   ArrowRight,
@@ -24,6 +23,8 @@ import {
   Phone,
 } from "lucide-react";
 
+import { PARTNERS } from "@/lib/domain";
+import { partnersQuery } from "@/lib/queries";
 import { homeFor } from "@/lib/session";
 import heroImg from "@/assets/hero-pets.jpg";
 import logoImg from "@/assets/logo.png";
@@ -83,15 +84,6 @@ const steps = [
   },
 ];
 
-const partners = [
-  { name: "Happy Tails Vet Clinic", type: "Veterinarian", rating: 4.9, icon: Stethoscope },
-  { name: "Pawsome Grooming Co.", type: "Salon", rating: 4.8, icon: Scissors },
-  { name: "Good Dog Academy", type: "Trainer", rating: 4.9, icon: GraduationCap },
-  { name: "The Pet Pantry", type: "Store", rating: 4.7, icon: Store },
-  { name: "Whisker Wellness", type: "Veterinarian", rating: 4.8, icon: Stethoscope },
-  { name: "Bark & Bath", type: "Salon", rating: 4.6, icon: Scissors },
-];
-
 const testimonials = [
   {
     name: "Sarah & Luna",
@@ -113,6 +105,10 @@ const testimonials = [
 function Index() {
   const { user } = Route.useRouteContext();
   const [menuOpen, setMenuOpen] = useState(false);
+
+  // The partner directory is admin-managed, and readable by logged-out visitors:
+  // the "partners: anyone reads active" policy grants anon SELECT on active rows.
+  const { data: partners = [], isPending } = useQuery(partnersQuery);
 
   // Signed-in visitors get sent to their own desk; everyone else to signup.
   const ctaTo = user ? homeFor(user) : "/signup";
@@ -404,29 +400,53 @@ function Index() {
               Hand-picked vets, salons, trainers and stores near you.
             </p>
           </div>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {partners.map((p) => (
-              <Card
-                key={p.name}
-                className="rounded-3xl border-border/60 p-6 transition hover:shadow-[var(--shadow-soft)]"
-              >
-                <div className="flex items-start gap-4">
-                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-secondary/10 text-secondary">
-                    <p.icon className="h-7 w-7" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <h3 className="truncate text-lg">{p.name}</h3>
-                    <p className="text-sm text-muted-foreground">{p.type}</p>
-                    <div className="mt-1 flex items-center gap-1 text-sm">
-                      <Star className="h-4 w-4 fill-primary text-primary" />
-                      <span className="font-semibold">{p.rating}</span>
-                      <span className="text-muted-foreground">· Nearby</span>
+          {isPending ? (
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {[...Array(6)].map((_, i) => (
+                <Skeleton key={i} className="h-36 rounded-3xl" />
+              ))}
+            </div>
+          ) : partners.length === 0 ? (
+            <p className="text-center text-muted-foreground">
+              Our partner directory is being refreshed — check back shortly.
+            </p>
+          ) : (
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {partners.map((p) => {
+                const meta = PARTNERS[p.kind];
+                return (
+                  <Card
+                    key={p.id}
+                    className="rounded-3xl border-border/60 p-6 transition hover:shadow-[var(--shadow-soft)]"
+                  >
+                    <div className="flex items-start gap-4">
+                      <div
+                        className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ${meta.tile}`}
+                      >
+                        <meta.icon className="h-7 w-7" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <h3 className="truncate text-lg">{p.name}</h3>
+                        <p className="text-sm text-muted-foreground">{meta.label}</p>
+                        {p.rating != null && (
+                          <div className="mt-1 flex items-center gap-1 text-sm">
+                            <Star className="h-4 w-4 fill-primary text-primary" />
+                            <span className="font-semibold">{p.rating}</span>
+                            {p.city && <span className="text-muted-foreground">· {p.city}</span>}
+                          </div>
+                        )}
+                        {p.description && (
+                          <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">
+                            {p.description}
+                          </p>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                </div>
-              </Card>
-            ))}
-          </div>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
         </div>
       </section>
 

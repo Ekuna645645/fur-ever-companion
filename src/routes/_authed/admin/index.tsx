@@ -17,7 +17,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import { DashboardShell, PageHeader, EmptyState, type NavItem } from "@/components/dashboard-shell";
+import { DashboardShell, PageHeader, EmptyState } from "@/components/dashboard-shell";
 import { formatWhen } from "@/components/booking-card";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -25,6 +25,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { adminApprovalsQuery, adminStatsQuery } from "@/lib/queries";
+import { ADMIN_NAV } from "@/lib/nav";
 import { decideApplication } from "@/rpc/admin";
 import { ROLES, SERVICES, SERVICE_FOR_ROLE, isProviderRole } from "@/lib/domain";
 import type { ProviderRole, RoleStatus } from "@/lib/domain";
@@ -39,13 +40,6 @@ export const Route = createFileRoute("/_authed/admin/")({
   },
   component: AdminOverview,
 });
-
-const ADMIN_NAV: NavItem[] = [
-  { to: "/admin", label: "Overview" },
-  { to: "/admin/users", label: "Accounts" },
-  { to: "/admin/bookings", label: "Bookings" },
-  { to: "/admin/activity", label: "Activity" },
-];
 
 /** A pending row we've proved carries a provider role, so it can be decided on. */
 type Application = UserOverviewRow & { role: ProviderRole };

@@ -26,6 +26,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { adminUsersQuery } from "@/lib/queries";
+import { ADMIN_NAV } from "@/lib/nav";
 import { ROLES, ROLE_STATUS } from "@/lib/domain";
 import type { AppRole } from "@/lib/domain";
 import type { UserOverviewRow } from "@/rpc/admin";
@@ -40,13 +41,6 @@ export const Route = createFileRoute("/_authed/admin/users/")({
   },
   component: AdminUsers,
 });
-
-const ADMIN_NAV = [
-  { to: "/admin", label: "Overview" },
-  { to: "/admin/users", label: "Accounts" },
-  { to: "/admin/bookings", label: "Bookings" },
-  { to: "/admin/activity", label: "Activity" },
-];
 
 const ROLE_KEYS = Object.keys(ROLES) as AppRole[];
 

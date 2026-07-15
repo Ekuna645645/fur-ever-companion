@@ -1,5 +1,5 @@
 import { Link, useRouter } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { LogOut, Menu, X, PawPrint } from "lucide-react";
@@ -8,11 +8,29 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Toaster } from "@/components/ui/sonner";
 import { signOut } from "@/rpc/auth";
+import { unreadCountQuery } from "@/lib/queries";
 import { ROLES } from "@/lib/domain";
 import type { SessionUser } from "@/rpc/auth";
 import logoImg from "@/assets/logo.png";
 
-export type NavItem = { to: string; label: string };
+export type NavItem = {
+  to: string;
+  label: string;
+  /** Renders the unread-notification count next to this item. */
+  unreadBadge?: boolean;
+};
+
+/** The unread count, as a small pill. Renders nothing at zero. */
+function UnreadBadge() {
+  const { data: unread } = useQuery(unreadCountQuery);
+  if (!unread) return null;
+
+  return (
+    <span className="ml-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-bold text-primary-foreground">
+      {unread > 99 ? "99+" : unread}
+    </span>
+  );
+}
 
 /**
  * The frame every signed-in page sits in. Carries the landing page's look —
@@ -62,9 +80,10 @@ export function DashboardShell({
                   key={item.to}
                   to={item.to}
                   activeOptions={{ exact: item.to === "/app" || item.to === "/admin" }}
-                  className="transition hover:text-primary [&.active]:text-primary"
+                  className="flex items-center transition hover:text-primary [&.active]:text-primary"
                 >
                   {item.label}
+                  {item.unreadBadge && <UnreadBadge />}
                 </Link>
               ))}
             </nav>
@@ -109,9 +128,10 @@ export function DashboardShell({
                 key={item.to}
                 to={item.to}
                 onClick={() => setMenuOpen(false)}
-                className="py-1 text-base font-semibold [&.active]:text-primary"
+                className="flex items-center py-1 text-base font-semibold [&.active]:text-primary"
               >
                 {item.label}
+                {item.unreadBadge && <UnreadBadge />}
               </Link>
             ))}
             <div className="mt-2 flex items-center justify-between border-t border-border/60 pt-3">
