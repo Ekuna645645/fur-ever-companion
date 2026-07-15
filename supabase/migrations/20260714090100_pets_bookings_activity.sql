@@ -27,12 +27,16 @@ create table public.pets (
 create index pets_owner_idx on public.pets (owner_id);
 
 -- Short human-readable code shown to the customer, e.g. MF-7QK2ZP.
+-- Derived from gen_random_uuid() (a core function, always on the search path)
+-- rather than pgcrypto's gen_random_bytes(), which lives in the `extensions`
+-- schema on hosted Supabase and is not resolvable from inside a plain
+-- language-sql function there — the same six hex chars, no extension dependency.
 create or replace function public.generate_booking_ref()
 returns text
 language sql
 volatile
 as $$
-  select 'MF-' || upper(substr(encode(gen_random_bytes(6), 'hex'), 1, 6));
+  select 'MF-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 6));
 $$;
 
 create table public.bookings (
