@@ -12,6 +12,7 @@ import {
 } from "@/rpc/admin";
 import { countUnread, listNotifications, listReminders } from "@/rpc/notifications";
 import { listAllPartners, listPartners } from "@/rpc/partners";
+import { getHealthReport } from "@/rpc/health";
 
 // Every route reads its data through one of these. Keeping the query keys in a
 // single file is what makes invalidation predictable: a mutation invalidates a
@@ -109,4 +110,12 @@ export const partnersQuery = queryOptions({
 export const allPartnersQuery = queryOptions({
   queryKey: ["partners", "all"],
   queryFn: () => listAllPartners(),
+});
+
+/** Super-admin system health. Polls, since it is a live console. */
+export const healthQuery = queryOptions({
+  queryKey: ["health"],
+  queryFn: () => getHealthReport(),
+  refetchInterval: 15_000,
+  refetchOnWindowFocus: true,
 });

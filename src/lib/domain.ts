@@ -7,6 +7,7 @@ import {
   Home,
   PawPrint,
   Scissors,
+  ServerCog,
   Shield,
   Stethoscope,
   Store,
@@ -26,7 +27,13 @@ export type Json = string | number | boolean | null | Json[] | { [key: string]: 
 
 // Mirrors the enums in supabase/migrations. Keep in sync with the database —
 // these strings are the wire format, not display text.
-export type AppRole = "admin" | "customer" | "pet_taxi_driver" | "pet_groomer" | "pet_sitter";
+export type AppRole =
+  | "super_admin"
+  | "admin"
+  | "customer"
+  | "pet_taxi_driver"
+  | "pet_groomer"
+  | "pet_sitter";
 export type RoleStatus = "pending" | "approved" | "rejected";
 export type ServiceType = "pet_taxi" | "grooming" | "sitting";
 export type BookingStatus =
@@ -102,6 +109,12 @@ type RoleMeta = {
 };
 
 export const ROLES: Record<AppRole, RoleMeta> = {
+  super_admin: {
+    label: "Super admin",
+    blurb: "Everything an admin can do, plus the system-health console.",
+    icon: ServerCog,
+    home: "/admin",
+  },
   admin: {
     label: "Admin",
     blurb: "Oversees accounts, approvals and every booking.",

@@ -21,6 +21,7 @@ import { Route as AuthedAppPartnersRouteImport } from './routes/_authed/app/part
 import { Route as AuthedAppNotificationsRouteImport } from './routes/_authed/app/notifications'
 import { Route as AuthedAppBookRouteImport } from './routes/_authed/app/book'
 import { Route as AuthedAdminPartnersRouteImport } from './routes/_authed/admin/partners'
+import { Route as AuthedAdminHealthRouteImport } from './routes/_authed/admin/health'
 import { Route as AuthedAdminBookingsRouteImport } from './routes/_authed/admin/bookings'
 import { Route as AuthedAdminActivityRouteImport } from './routes/_authed/admin/activity'
 import { Route as AuthedAdminUsersIndexRouteImport } from './routes/_authed/admin/users/index'
@@ -85,6 +86,11 @@ const AuthedAdminPartnersRoute = AuthedAdminPartnersRouteImport.update({
   path: '/admin/partners',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedAdminHealthRoute = AuthedAdminHealthRouteImport.update({
+  id: '/admin/health',
+  path: '/admin/health',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedAdminBookingsRoute = AuthedAdminBookingsRouteImport.update({
   id: '/admin/bookings',
   path: '/admin/bookings',
@@ -112,6 +118,7 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/admin/activity': typeof AuthedAdminActivityRoute
   '/admin/bookings': typeof AuthedAdminBookingsRoute
+  '/admin/health': typeof AuthedAdminHealthRoute
   '/admin/partners': typeof AuthedAdminPartnersRoute
   '/app/book': typeof AuthedAppBookRoute
   '/app/notifications': typeof AuthedAppNotificationsRoute
@@ -129,6 +136,7 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/admin/activity': typeof AuthedAdminActivityRoute
   '/admin/bookings': typeof AuthedAdminBookingsRoute
+  '/admin/health': typeof AuthedAdminHealthRoute
   '/admin/partners': typeof AuthedAdminPartnersRoute
   '/app/book': typeof AuthedAppBookRoute
   '/app/notifications': typeof AuthedAppNotificationsRoute
@@ -148,6 +156,7 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/_authed/admin/activity': typeof AuthedAdminActivityRoute
   '/_authed/admin/bookings': typeof AuthedAdminBookingsRoute
+  '/_authed/admin/health': typeof AuthedAdminHealthRoute
   '/_authed/admin/partners': typeof AuthedAdminPartnersRoute
   '/_authed/app/book': typeof AuthedAppBookRoute
   '/_authed/app/notifications': typeof AuthedAppNotificationsRoute
@@ -167,6 +176,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/admin/activity'
     | '/admin/bookings'
+    | '/admin/health'
     | '/admin/partners'
     | '/app/book'
     | '/app/notifications'
@@ -184,6 +194,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/admin/activity'
     | '/admin/bookings'
+    | '/admin/health'
     | '/admin/partners'
     | '/app/book'
     | '/app/notifications'
@@ -202,6 +213,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/_authed/admin/activity'
     | '/_authed/admin/bookings'
+    | '/_authed/admin/health'
     | '/_authed/admin/partners'
     | '/_authed/app/book'
     | '/_authed/app/notifications'
@@ -307,6 +319,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedAdminPartnersRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/admin/health': {
+      id: '/_authed/admin/health'
+      path: '/admin/health'
+      fullPath: '/admin/health'
+      preLoaderRoute: typeof AuthedAdminHealthRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/admin/bookings': {
       id: '/_authed/admin/bookings'
       path: '/admin/bookings'
@@ -341,6 +360,7 @@ declare module '@tanstack/react-router' {
 interface AuthedRouteChildren {
   AuthedAdminActivityRoute: typeof AuthedAdminActivityRoute
   AuthedAdminBookingsRoute: typeof AuthedAdminBookingsRoute
+  AuthedAdminHealthRoute: typeof AuthedAdminHealthRoute
   AuthedAdminPartnersRoute: typeof AuthedAdminPartnersRoute
   AuthedAppBookRoute: typeof AuthedAppBookRoute
   AuthedAppNotificationsRoute: typeof AuthedAppNotificationsRoute
@@ -356,6 +376,7 @@ interface AuthedRouteChildren {
 const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedAdminActivityRoute: AuthedAdminActivityRoute,
   AuthedAdminBookingsRoute: AuthedAdminBookingsRoute,
+  AuthedAdminHealthRoute: AuthedAdminHealthRoute,
   AuthedAdminPartnersRoute: AuthedAdminPartnersRoute,
   AuthedAppBookRoute: AuthedAppBookRoute,
   AuthedAppNotificationsRoute: AuthedAppNotificationsRoute,

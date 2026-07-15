@@ -22,4 +22,6 @@ export const ADMIN_NAV: NavItem[] = [
   { to: "/admin/bookings", label: "Bookings" },
   { to: "/admin/partners", label: "Partners" },
   { to: "/admin/activity", label: "Activity" },
+  // DashboardShell hides this from plain admins; only super admins see it.
+  { to: "/admin/health", label: "System health", superAdminOnly: true },
 ];

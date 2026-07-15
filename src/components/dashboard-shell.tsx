@@ -18,6 +18,8 @@ export type NavItem = {
   label: string;
   /** Renders the unread-notification count next to this item. */
   unreadBadge?: boolean;
+  /** Only shown to super admins — filtered out for everyone else. */
+  superAdminOnly?: boolean;
 };
 
 /** The unread count, as a small pill. Renders nothing at zero. */
@@ -50,6 +52,11 @@ export function DashboardShell({
   const queryClient = useQueryClient();
   const [menuOpen, setMenuOpen] = useState(false);
 
+  // Super-admin-only items (e.g. System health) are dropped for everyone else.
+  // This is a UI convenience, not the security boundary — the health page has
+  // its own beforeLoad guard and the RPCs re-check super-admin in the database.
+  const visibleNav = nav.filter((item) => !item.superAdminOnly || user.isSuperAdmin);
+
   const handleSignOut = async () => {
     await signOut();
     // Drop the cached session, then let the router re-run its guards. Without
@@ -75,7 +82,7 @@ export function DashboardShell({
             </Link>
 
             <nav className="hidden items-center gap-6 text-sm font-semibold text-muted-foreground md:flex">
-              {nav.map((item) => (
+              {visibleNav.map((item) => (
                 <Link
                   key={item.to}
                   to={item.to}
@@ -123,7 +130,7 @@ export function DashboardShell({
 
         {menuOpen && (
           <div className="flex flex-col gap-3 border-t border-border/60 bg-background px-5 py-4 md:hidden">
-            {nav.map((item) => (
+            {visibleNav.map((item) => (
               <Link
                 key={item.to}
                 to={item.to}

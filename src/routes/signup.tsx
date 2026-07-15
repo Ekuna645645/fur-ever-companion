@@ -22,8 +22,8 @@ export const Route = createFileRoute("/signup")({
   component: SignUpPage,
 });
 
-/** Admin is granted by an admin, never chosen here — SIGNUP_ROLES already excludes it. */
-type SignupRole = Exclude<AppRole, "admin">;
+/** The privileged roles are granted out of band, never chosen here — SIGNUP_ROLES already excludes them. */
+type SignupRole = Exclude<AppRole, "admin" | "super_admin">;
 const ROLE_OPTIONS = SIGNUP_ROLES as SignupRole[];
 
 function SignUpPage() {

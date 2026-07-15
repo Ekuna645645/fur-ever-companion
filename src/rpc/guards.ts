@@ -30,15 +30,33 @@ export async function requireUser() {
 export async function requireAdmin() {
   const { supabase, user } = await requireUser();
 
+  // Super admins are admins-plus, so they satisfy every admin gate. This mirrors
+  // the database's is_admin(), which also treats super_admin as admin.
   const { data, error } = await supabase
     .from("user_roles")
     .select("role")
     .eq("user_id", user.id)
-    .eq("role", "admin")
+    .in("role", ["admin", "super_admin"])
+    .eq("status", "approved")
+    .limit(1);
+
+  if (error || !data || data.length === 0) throw new AuthError("Admins only.");
+
+  return { supabase, user };
+}
+
+export async function requireSuperAdmin() {
+  const { supabase, user } = await requireUser();
+
+  const { data, error } = await supabase
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", user.id)
+    .eq("role", "super_admin")
     .eq("status", "approved")
     .maybeSingle();
 
-  if (error || !data) throw new AuthError("Admins only.");
+  if (error || !data) throw new AuthError("Super admins only.");
 
   return { supabase, user };
 }

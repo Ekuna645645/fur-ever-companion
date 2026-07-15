@@ -13,6 +13,7 @@ deployed on Vercel.
 | `pet_groomer`     | applies, **admin must approve** | Same, for grooming jobs                                        |
 | `pet_sitter`      | applies, **admin must approve** | Same, for sitting jobs                                         |
 | `admin`           | **granted out of band**        | Every account, every booking, the full activity trail, approvals |
+| `super_admin`     | **granted out of band**        | Everything an admin can, plus the `/admin/health` system console  |
 
 Roles live in their own `user_roles` table, not on `profiles`. Users can update
 their own profile, so a `role` column there would let anyone make themselves an
@@ -56,6 +57,37 @@ editor:
 ```sql
 select public.promote_to_admin('you@example.com');
 ```
+
+### Make yourself a super admin (system health console)
+
+The super admin is an admin plus the `/admin/health` console (live database size,
+connections, cache hit ratio, per-table sizes, auth/booking counts, connection
+latency). Same out-of-band grant — sign up, then run once in the SQL editor:
+
+```sql
+select public.promote_to_super_admin('you@example.com');
+```
+
+Host-level CPU/RAM aren't exposed to Postgres, so the console reads everything it
+can from the database in real time and points you at the Supabase dashboard's
+**Reports** tab for OS metrics. The storage bar references the 500 MB Free-plan
+limit — change `DB_QUOTA_BYTES` in `src/routes/_authed/admin/health.tsx` if you're
+on a paid plan.
+
+### Fix the confirmation-email link (Site URL)
+
+Supabase builds confirmation/reset links from the project's **Site URL**, which
+ships defaulted to `http://localhost:3000` — so signups on the live site email a
+localhost link. In the dashboard: **Authentication → URL Configuration**
+
+- **Site URL:** your production URL (e.g. `https://your-app.vercel.app`)
+- **Redirect URLs:** add both your production URL and `http://localhost:3000/**`
+  (and any Vercel preview pattern) so local dev and previews keep working.
+
+The app already sends `emailRedirectTo` computed from the request's own origin
+(see `signUp` in `src/rpc/auth.ts`), so links point at whatever host served the
+signup — but that host must be in the Redirect URLs allow list above, or Supabase
+falls back to Site URL.
 
 ## 2. Run it
 

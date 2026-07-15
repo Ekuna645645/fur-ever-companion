@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequestUrl } from "@tanstack/react-start/server";
 import { z } from "zod";
 
 import { getSupabaseServerClient } from "@/lib/supabase/server";
@@ -11,19 +12,25 @@ export type SessionUser = {
   role: AppRole;
   roleStatus: RoleStatus;
   isAdmin: boolean;
+  /** Super admin: everything an admin can do, plus the system-health console. */
+  isSuperAdmin: boolean;
   /** True for a provider whose application an admin has not approved yet. */
   awaitingApproval: boolean;
 };
 
 /**
- * A user can hold more than one role (the admin who is also a customer). The UI
- * needs exactly one "this is who you are" answer, so collapse them by
- * precedence: admin wins, then an approved provider role, then customer.
+ * A user can hold more than one role (the super admin who is also a customer).
+ * The UI needs exactly one "this is who you are" answer, so collapse them by
+ * precedence: super admin, then admin, then an approved provider role, then
+ * customer.
  */
 function primaryRole(rows: { role: AppRole; status: RoleStatus }[]): {
   role: AppRole;
   status: RoleStatus;
 } {
+  const superAdmin = rows.find((r) => r.role === "super_admin" && r.status === "approved");
+  if (superAdmin) return superAdmin;
+
   const admin = rows.find((r) => r.role === "admin" && r.status === "approved");
   if (admin) return admin;
 
@@ -77,7 +84,9 @@ export const fetchSession = createServerFn({ method: "GET" }).handler(
       fullName: profile?.full_name ?? null,
       role,
       roleStatus: status,
-      isAdmin: role === "admin",
+      // A super admin is an admin with extra reach, so they see the admin UI too.
+      isAdmin: role === "admin" || role === "super_admin",
+      isSuperAdmin: role === "super_admin",
       awaitingApproval: isProviderRole(role) && status !== "approved",
     };
   },
@@ -127,10 +136,21 @@ export const signUp = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const supabase = getSupabaseServerClient();
 
+    // Point the confirmation email back at whatever host actually served this
+    // signup — localhost in dev, the preview URL on a Vercel preview, the real
+    // domain in production. Without this, Supabase falls back to the project's
+    // Site URL (which ships defaulted to http://localhost:3000), so a user who
+    // signs up on the live site gets an email that links to localhost.
+    //
+    // The target host must ALSO be listed in Supabase's redirect allow list, or
+    // Supabase ignores this and uses Site URL anyway (see SETUP.md).
+    const origin = new URL(getRequestUrl()).origin;
+
     const { data: result, error } = await supabase.auth.signUp({
       email: data.email,
       password: data.password,
       options: {
+        emailRedirectTo: `${origin}/login`,
         // handle_new_user() reads these to build the profile row and the
         // requested role in the same transaction as the auth user.
         data: {
