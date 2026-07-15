@@ -84,10 +84,10 @@ localhost link. In the dashboard: **Authentication → URL Configuration**
 - **Redirect URLs:** add both your production URL and `http://localhost:3000/**`
   (and any Vercel preview pattern) so local dev and previews keep working.
 
-The app already sends `emailRedirectTo` computed from the request's own origin
-(see `signUp` in `src/rpc/auth.ts`), so links point at whatever host served the
-signup — but that host must be in the Redirect URLs allow list above, or Supabase
-falls back to Site URL.
+The app does **not** pass a per-request `emailRedirectTo` — behind Vercel the
+same app answers on several hostnames, and passing a redirect that isn't in the
+allow list makes `signUp` fail with "Invalid path specified in request URL". It
+relies on the Site URL above instead, which always resolves correctly.
 
 ## 2. Run it
 

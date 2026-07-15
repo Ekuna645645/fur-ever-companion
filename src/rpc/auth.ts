@@ -1,5 +1,4 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getRequestUrl } from "@tanstack/react-start/server";
 import { z } from "zod";
 
 import { getSupabaseServerClient } from "@/lib/supabase/server";
@@ -136,21 +135,18 @@ export const signUp = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const supabase = getSupabaseServerClient();
 
-    // Point the confirmation email back at whatever host actually served this
-    // signup — localhost in dev, the preview URL on a Vercel preview, the real
-    // domain in production. Without this, Supabase falls back to the project's
-    // Site URL (which ships defaulted to http://localhost:3000), so a user who
-    // signs up on the live site gets an email that links to localhost.
-    //
-    // The target host must ALSO be listed in Supabase's redirect allow list, or
-    // Supabase ignores this and uses Site URL anyway (see SETUP.md).
-    const origin = new URL(getRequestUrl()).origin;
-
+    // No emailRedirectTo here on purpose. Behind Vercel the same app answers on
+    // several hostnames (the production alias, the per-deployment URL, the
+    // git-branch URL), and the one the server sees for a given request is not
+    // guaranteed to be the public alias. Passing a redirect that isn't in
+    // Supabase's allow list makes signUp fail outright with "Invalid path
+    // specified in request URL". Letting Supabase fall back to the project's
+    // Site URL is the reliable choice — set that to your production domain in
+    // the dashboard (see SETUP.md).
     const { data: result, error } = await supabase.auth.signUp({
       email: data.email,
       password: data.password,
       options: {
-        emailRedirectTo: `${origin}/login`,
         // handle_new_user() reads these to build the profile row and the
         // requested role in the same transaction as the auth user.
         data: {
