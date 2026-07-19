@@ -10,12 +10,15 @@ import { Toaster } from "@/components/ui/sonner";
 import { signOut } from "@/rpc/auth";
 import { unreadCountQuery } from "@/lib/queries";
 import { ROLES } from "@/lib/domain";
+import { useT } from "@/lib/i18n/context";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import type { SessionUser } from "@/rpc/auth";
 import logoImg from "@/assets/logo.png";
 
 export type NavItem = {
   to: string;
-  label: string;
+  /** i18n key resolved via useT() so the nav is trilingual. */
+  labelKey: string;
   /** Renders the unread-notification count next to this item. */
   unreadBadge?: boolean;
   /** Only shown to super admins — filtered out for everyone else. */
@@ -50,6 +53,7 @@ export function DashboardShell({
 }) {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const { t } = useT();
   const [menuOpen, setMenuOpen] = useState(false);
 
   // Super-admin-only items (e.g. System health) are dropped for everyone else.
@@ -89,7 +93,7 @@ export function DashboardShell({
                   activeOptions={{ exact: item.to === "/app" || item.to === "/admin" }}
                   className="flex items-center transition hover:text-primary [&.active]:text-primary"
                 >
-                  {item.label}
+                  {t(item.labelKey)}
                   {item.unreadBadge && <UnreadBadge />}
                 </Link>
               ))}
@@ -97,12 +101,13 @@ export function DashboardShell({
           </div>
 
           <div className="hidden items-center gap-3 md:flex">
+            <LanguageSwitcher />
             <Badge
               variant="outline"
               className="rounded-full border-border/70 bg-cream/60 px-3 py-1.5 text-sm font-semibold"
             >
               <roleMeta.icon className="mr-1.5 h-3.5 w-3.5" />
-              {roleMeta.label}
+              {t(`roles.${user.role}`)}
             </Badge>
             <span className="max-w-[14rem] truncate text-sm text-muted-foreground">
               {user.fullName ?? user.email}
@@ -112,7 +117,7 @@ export function DashboardShell({
               variant="outline"
               size="sm"
               className="rounded-full"
-              aria-label="Sign out"
+              aria-label={t("common.logOut")}
             >
               <LogOut className="h-4 w-4" />
             </Button>
@@ -137,7 +142,7 @@ export function DashboardShell({
                 onClick={() => setMenuOpen(false)}
                 className="flex items-center py-1 text-base font-semibold [&.active]:text-primary"
               >
-                {item.label}
+                {t(item.labelKey)}
                 {item.unreadBadge && <UnreadBadge />}
               </Link>
             ))}
@@ -146,9 +151,17 @@ export function DashboardShell({
                 <PawPrint className="h-4 w-4" />
                 {user.fullName ?? user.email}
               </span>
-              <Button onClick={handleSignOut} variant="outline" size="sm" className="rounded-full">
-                <LogOut className="mr-1.5 h-4 w-4" /> Sign out
-              </Button>
+              <div className="flex items-center gap-2">
+                <LanguageSwitcher />
+                <Button
+                  onClick={handleSignOut}
+                  variant="outline"
+                  size="sm"
+                  className="rounded-full"
+                >
+                  <LogOut className="mr-1.5 h-4 w-4" /> {t("common.logOut")}
+                </Button>
+              </div>
             </div>
           </div>
         )}

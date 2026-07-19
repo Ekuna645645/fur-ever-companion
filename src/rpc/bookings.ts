@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { requireUser } from "./guards";
+import { flushOutboxInternal } from "./messaging";
 import type { BookingStatus, ServiceType } from "@/lib/domain";
 
 export type BookingRow = {
@@ -55,7 +56,15 @@ export const listMyBookings = createServerFn({ method: "GET" }).handler(
 );
 
 const newBooking = z.object({
-  service: z.enum(["pet_taxi", "grooming", "sitting"]),
+  service: z.enum([
+    "pet_taxi",
+    "grooming",
+    "sitting",
+    "walking",
+    "training",
+    "vet_visit",
+    "clinic",
+  ]),
   petId: z.string().uuid().nullable(),
   scheduledFor: z.string().min(1, "Pick a date and time."),
   address: z.string().optional(),
@@ -85,6 +94,11 @@ export const createBooking = createServerFn({ method: "POST" })
       .single();
 
     if (error) return { ok: false as const, message: error.message };
+
+    // The DB trigger enqueued a booking SMS/WhatsApp; nudge the sender to flush
+    // it. Fire-and-forget — a messaging hiccup must never fail the booking.
+    void flushOutboxInternal().catch(() => {});
+
     return { ok: true as const, id: row.id as string, ref: row.ref as string };
   });
 

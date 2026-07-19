@@ -13,14 +13,20 @@ import { Route as SignupRouteImport } from './routes/signup'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthedRouteImport } from './routes/_authed'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthedStoreRouteImport } from './routes/_authed/store'
 import { Route as AuthedProviderIndexRouteImport } from './routes/_authed/provider/index'
 import { Route as AuthedAppIndexRouteImport } from './routes/_authed/app/index'
 import { Route as AuthedAdminIndexRouteImport } from './routes/_authed/admin/index'
 import { Route as AuthedAppPetsRouteImport } from './routes/_authed/app/pets'
 import { Route as AuthedAppPartnersRouteImport } from './routes/_authed/app/partners'
+import { Route as AuthedAppOrdersRouteImport } from './routes/_authed/app/orders'
 import { Route as AuthedAppNotificationsRouteImport } from './routes/_authed/app/notifications'
 import { Route as AuthedAppBookRouteImport } from './routes/_authed/app/book'
+import { Route as AuthedAdminSupportRouteImport } from './routes/_authed/admin/support'
+import { Route as AuthedAdminProductsRouteImport } from './routes/_authed/admin/products'
 import { Route as AuthedAdminPartnersRouteImport } from './routes/_authed/admin/partners'
+import { Route as AuthedAdminOrdersRouteImport } from './routes/_authed/admin/orders'
+import { Route as AuthedAdminMessagesRouteImport } from './routes/_authed/admin/messages'
 import { Route as AuthedAdminHealthRouteImport } from './routes/_authed/admin/health'
 import { Route as AuthedAdminBookingsRouteImport } from './routes/_authed/admin/bookings'
 import { Route as AuthedAdminActivityRouteImport } from './routes/_authed/admin/activity'
@@ -45,6 +51,11 @@ const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthedStoreRoute = AuthedStoreRouteImport.update({
+  id: '/store',
+  path: '/store',
+  getParentRoute: () => AuthedRoute,
 } as any)
 const AuthedProviderIndexRoute = AuthedProviderIndexRouteImport.update({
   id: '/provider/',
@@ -71,6 +82,11 @@ const AuthedAppPartnersRoute = AuthedAppPartnersRouteImport.update({
   path: '/app/partners',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedAppOrdersRoute = AuthedAppOrdersRouteImport.update({
+  id: '/app/orders',
+  path: '/app/orders',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedAppNotificationsRoute = AuthedAppNotificationsRouteImport.update({
   id: '/app/notifications',
   path: '/app/notifications',
@@ -81,9 +97,29 @@ const AuthedAppBookRoute = AuthedAppBookRouteImport.update({
   path: '/app/book',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedAdminSupportRoute = AuthedAdminSupportRouteImport.update({
+  id: '/admin/support',
+  path: '/admin/support',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedAdminProductsRoute = AuthedAdminProductsRouteImport.update({
+  id: '/admin/products',
+  path: '/admin/products',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedAdminPartnersRoute = AuthedAdminPartnersRouteImport.update({
   id: '/admin/partners',
   path: '/admin/partners',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedAdminOrdersRoute = AuthedAdminOrdersRouteImport.update({
+  id: '/admin/orders',
+  path: '/admin/orders',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedAdminMessagesRoute = AuthedAdminMessagesRouteImport.update({
+  id: '/admin/messages',
+  path: '/admin/messages',
   getParentRoute: () => AuthedRoute,
 } as any)
 const AuthedAdminHealthRoute = AuthedAdminHealthRouteImport.update({
@@ -116,12 +152,18 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
+  '/store': typeof AuthedStoreRoute
   '/admin/activity': typeof AuthedAdminActivityRoute
   '/admin/bookings': typeof AuthedAdminBookingsRoute
   '/admin/health': typeof AuthedAdminHealthRoute
+  '/admin/messages': typeof AuthedAdminMessagesRoute
+  '/admin/orders': typeof AuthedAdminOrdersRoute
   '/admin/partners': typeof AuthedAdminPartnersRoute
+  '/admin/products': typeof AuthedAdminProductsRoute
+  '/admin/support': typeof AuthedAdminSupportRoute
   '/app/book': typeof AuthedAppBookRoute
   '/app/notifications': typeof AuthedAppNotificationsRoute
+  '/app/orders': typeof AuthedAppOrdersRoute
   '/app/partners': typeof AuthedAppPartnersRoute
   '/app/pets': typeof AuthedAppPetsRoute
   '/admin/': typeof AuthedAdminIndexRoute
@@ -134,12 +176,18 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
+  '/store': typeof AuthedStoreRoute
   '/admin/activity': typeof AuthedAdminActivityRoute
   '/admin/bookings': typeof AuthedAdminBookingsRoute
   '/admin/health': typeof AuthedAdminHealthRoute
+  '/admin/messages': typeof AuthedAdminMessagesRoute
+  '/admin/orders': typeof AuthedAdminOrdersRoute
   '/admin/partners': typeof AuthedAdminPartnersRoute
+  '/admin/products': typeof AuthedAdminProductsRoute
+  '/admin/support': typeof AuthedAdminSupportRoute
   '/app/book': typeof AuthedAppBookRoute
   '/app/notifications': typeof AuthedAppNotificationsRoute
+  '/app/orders': typeof AuthedAppOrdersRoute
   '/app/partners': typeof AuthedAppPartnersRoute
   '/app/pets': typeof AuthedAppPetsRoute
   '/admin': typeof AuthedAdminIndexRoute
@@ -154,12 +202,18 @@ export interface FileRoutesById {
   '/_authed': typeof AuthedRouteWithChildren
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
+  '/_authed/store': typeof AuthedStoreRoute
   '/_authed/admin/activity': typeof AuthedAdminActivityRoute
   '/_authed/admin/bookings': typeof AuthedAdminBookingsRoute
   '/_authed/admin/health': typeof AuthedAdminHealthRoute
+  '/_authed/admin/messages': typeof AuthedAdminMessagesRoute
+  '/_authed/admin/orders': typeof AuthedAdminOrdersRoute
   '/_authed/admin/partners': typeof AuthedAdminPartnersRoute
+  '/_authed/admin/products': typeof AuthedAdminProductsRoute
+  '/_authed/admin/support': typeof AuthedAdminSupportRoute
   '/_authed/app/book': typeof AuthedAppBookRoute
   '/_authed/app/notifications': typeof AuthedAppNotificationsRoute
+  '/_authed/app/orders': typeof AuthedAppOrdersRoute
   '/_authed/app/partners': typeof AuthedAppPartnersRoute
   '/_authed/app/pets': typeof AuthedAppPetsRoute
   '/_authed/admin/': typeof AuthedAdminIndexRoute
@@ -174,12 +228,18 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/signup'
+    | '/store'
     | '/admin/activity'
     | '/admin/bookings'
     | '/admin/health'
+    | '/admin/messages'
+    | '/admin/orders'
     | '/admin/partners'
+    | '/admin/products'
+    | '/admin/support'
     | '/app/book'
     | '/app/notifications'
+    | '/app/orders'
     | '/app/partners'
     | '/app/pets'
     | '/admin/'
@@ -192,12 +252,18 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/signup'
+    | '/store'
     | '/admin/activity'
     | '/admin/bookings'
     | '/admin/health'
+    | '/admin/messages'
+    | '/admin/orders'
     | '/admin/partners'
+    | '/admin/products'
+    | '/admin/support'
     | '/app/book'
     | '/app/notifications'
+    | '/app/orders'
     | '/app/partners'
     | '/app/pets'
     | '/admin'
@@ -211,12 +277,18 @@ export interface FileRouteTypes {
     | '/_authed'
     | '/login'
     | '/signup'
+    | '/_authed/store'
     | '/_authed/admin/activity'
     | '/_authed/admin/bookings'
     | '/_authed/admin/health'
+    | '/_authed/admin/messages'
+    | '/_authed/admin/orders'
     | '/_authed/admin/partners'
+    | '/_authed/admin/products'
+    | '/_authed/admin/support'
     | '/_authed/app/book'
     | '/_authed/app/notifications'
+    | '/_authed/app/orders'
     | '/_authed/app/partners'
     | '/_authed/app/pets'
     | '/_authed/admin/'
@@ -263,6 +335,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authed/store': {
+      id: '/_authed/store'
+      path: '/store'
+      fullPath: '/store'
+      preLoaderRoute: typeof AuthedStoreRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/provider/': {
       id: '/_authed/provider/'
       path: '/provider'
@@ -298,6 +377,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedAppPartnersRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/app/orders': {
+      id: '/_authed/app/orders'
+      path: '/app/orders'
+      fullPath: '/app/orders'
+      preLoaderRoute: typeof AuthedAppOrdersRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/app/notifications': {
       id: '/_authed/app/notifications'
       path: '/app/notifications'
@@ -312,11 +398,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedAppBookRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/admin/support': {
+      id: '/_authed/admin/support'
+      path: '/admin/support'
+      fullPath: '/admin/support'
+      preLoaderRoute: typeof AuthedAdminSupportRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/admin/products': {
+      id: '/_authed/admin/products'
+      path: '/admin/products'
+      fullPath: '/admin/products'
+      preLoaderRoute: typeof AuthedAdminProductsRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/admin/partners': {
       id: '/_authed/admin/partners'
       path: '/admin/partners'
       fullPath: '/admin/partners'
       preLoaderRoute: typeof AuthedAdminPartnersRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/admin/orders': {
+      id: '/_authed/admin/orders'
+      path: '/admin/orders'
+      fullPath: '/admin/orders'
+      preLoaderRoute: typeof AuthedAdminOrdersRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/admin/messages': {
+      id: '/_authed/admin/messages'
+      path: '/admin/messages'
+      fullPath: '/admin/messages'
+      preLoaderRoute: typeof AuthedAdminMessagesRouteImport
       parentRoute: typeof AuthedRoute
     }
     '/_authed/admin/health': {
@@ -358,12 +472,18 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthedRouteChildren {
+  AuthedStoreRoute: typeof AuthedStoreRoute
   AuthedAdminActivityRoute: typeof AuthedAdminActivityRoute
   AuthedAdminBookingsRoute: typeof AuthedAdminBookingsRoute
   AuthedAdminHealthRoute: typeof AuthedAdminHealthRoute
+  AuthedAdminMessagesRoute: typeof AuthedAdminMessagesRoute
+  AuthedAdminOrdersRoute: typeof AuthedAdminOrdersRoute
   AuthedAdminPartnersRoute: typeof AuthedAdminPartnersRoute
+  AuthedAdminProductsRoute: typeof AuthedAdminProductsRoute
+  AuthedAdminSupportRoute: typeof AuthedAdminSupportRoute
   AuthedAppBookRoute: typeof AuthedAppBookRoute
   AuthedAppNotificationsRoute: typeof AuthedAppNotificationsRoute
+  AuthedAppOrdersRoute: typeof AuthedAppOrdersRoute
   AuthedAppPartnersRoute: typeof AuthedAppPartnersRoute
   AuthedAppPetsRoute: typeof AuthedAppPetsRoute
   AuthedAdminIndexRoute: typeof AuthedAdminIndexRoute
@@ -374,12 +494,18 @@ interface AuthedRouteChildren {
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
+  AuthedStoreRoute: AuthedStoreRoute,
   AuthedAdminActivityRoute: AuthedAdminActivityRoute,
   AuthedAdminBookingsRoute: AuthedAdminBookingsRoute,
   AuthedAdminHealthRoute: AuthedAdminHealthRoute,
+  AuthedAdminMessagesRoute: AuthedAdminMessagesRoute,
+  AuthedAdminOrdersRoute: AuthedAdminOrdersRoute,
   AuthedAdminPartnersRoute: AuthedAdminPartnersRoute,
+  AuthedAdminProductsRoute: AuthedAdminProductsRoute,
+  AuthedAdminSupportRoute: AuthedAdminSupportRoute,
   AuthedAppBookRoute: AuthedAppBookRoute,
   AuthedAppNotificationsRoute: AuthedAppNotificationsRoute,
+  AuthedAppOrdersRoute: AuthedAppOrdersRoute,
   AuthedAppPartnersRoute: AuthedAppPartnersRoute,
   AuthedAppPetsRoute: AuthedAppPetsRoute,
   AuthedAdminIndexRoute: AuthedAdminIndexRoute,

@@ -1,16 +1,23 @@
 import { createBrowserClient } from "@supabase/ssr";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from "./env";
 
 /**
- * Supabase client for the browser.
+ * Browser Supabase client, for realtime only (the support chat). Auth still
+ * flows through server functions; this client is used to subscribe to live
+ * message inserts.
  *
- * With no `cookies` adapter supplied, @supabase/ssr reads and writes
- * document.cookie itself — which is exactly what we want, because those are the
- * same cookies the server client wrote during SSR. That shared cookie jar is
- * what keeps the two halves of the session in agreement.
- *
- * isSingleton (the default) means repeated calls hand back the same instance,
- * so the realtime socket and the token-refresh timer are not duplicated.
+ * Constructed lazily and only ever called from the browser (inside effects), so
+ * it never runs during SSR. With no `cookies` adapter it reads document.cookie —
+ * the same jar the server wrote — so the realtime socket is authenticated as the
+ * signed-in user and RLS filters what it receives.
  */
-export const supabase = createBrowserClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let client: SupabaseClient | null = null;
+
+export function getBrowserSupabase(): SupabaseClient {
+  if (!client) {
+    client = createBrowserClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  }
+  return client;
+}

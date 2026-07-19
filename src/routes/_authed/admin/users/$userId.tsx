@@ -12,6 +12,7 @@ import {
   Check,
   CheckCircle2,
   Eye,
+  Headset,
   Hourglass,
   LogIn,
   LogOut,
@@ -39,7 +40,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { userDetailQuery } from "@/lib/queries";
 import { ADMIN_NAV } from "@/lib/nav";
-import { decideApplication } from "@/rpc/admin";
+import { decideApplication, setOperator } from "@/rpc/admin";
 import { ROLES, ROLE_STATUS, describeActivity, isProviderRole } from "@/lib/domain";
 import type { ActivityRow, UserOverviewRow } from "@/rpc/admin";
 import type { ProviderRole } from "@/lib/domain";
@@ -248,7 +249,21 @@ function AdminUserDetail() {
     },
   });
 
+  const operator = useMutation({
+    mutationFn: async (grant: boolean) => setOperator({ data: { userId, grant } }),
+    onSuccess: (result, grant) => {
+      if (!result.ok) {
+        toast.error(result.message);
+        return;
+      }
+      queryClient.invalidateQueries({ queryKey: ["admin"] });
+      toast.success(grant ? "Now a support operator. 💬" : "Operator access removed.");
+    },
+    onError: (mutationError) => toast.error(mutationError.message),
+  });
+
   const person = data?.user ?? null;
+  const isOperator = person?.role === "operator";
   const roleMeta = person?.role ? ROLES[person.role] : null;
   const statusMeta = person?.role_status ? ROLE_STATUS[person.role_status] : null;
   // Narrowed once so the Approve/Reject buttons can pass a typed provider role.
@@ -404,6 +419,31 @@ function AdminUserDetail() {
                   </Button>
                 </div>
               )}
+            </div>
+
+            {/* Support access — grant/revoke the operator role (admins only). */}
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-4">
+              <div className="flex items-center gap-2 text-sm">
+                <Headset className="h-4 w-4 text-muted-foreground" />
+                <span className="text-muted-foreground">Support operator</span>
+                {isOperator && (
+                  <Badge
+                    variant="outline"
+                    className="rounded-full border-accent/40 bg-accent/20 text-accent-foreground"
+                  >
+                    Active
+                  </Badge>
+                )}
+              </div>
+              <Button
+                onClick={() => operator.mutate(!isOperator)}
+                disabled={operator.isPending}
+                variant="outline"
+                size="sm"
+                className="rounded-full"
+              >
+                {isOperator ? "Remove operator access" : "Make support operator"}
+              </Button>
             </div>
           </Card>
 

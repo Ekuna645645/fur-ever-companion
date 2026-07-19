@@ -26,6 +26,8 @@ import {
 import { PARTNERS } from "@/lib/domain";
 import { partnersQuery } from "@/lib/queries";
 import { homeFor } from "@/lib/session";
+import { useT } from "@/lib/i18n/context";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import heroImg from "@/assets/hero-pets.jpg";
 import logoImg from "@/assets/logo.png";
 
@@ -84,26 +86,9 @@ const steps = [
   },
 ];
 
-const testimonials = [
-  {
-    name: "Sarah & Luna",
-    text: "Booking grooming used to be a nightmare. Now it takes 30 seconds!",
-    emoji: "🐕",
-  },
-  {
-    name: "Marco & Whiskers",
-    text: "The pet taxi driver was so kind. Whiskers actually purred the whole ride.",
-    emoji: "🐈",
-  },
-  {
-    name: "Priya & Biscuit",
-    text: "I can see the moment a sitter accepts. No more wondering.",
-    emoji: "🐾",
-  },
-];
-
 function Index() {
   const { user } = Route.useRouteContext();
+  const { t } = useT();
   const [menuOpen, setMenuOpen] = useState(false);
 
   // The partner directory is admin-managed, and readable by logged-out visitors:
@@ -112,12 +97,12 @@ function Index() {
 
   // Signed-in visitors get sent to their own desk; everyone else to signup.
   const ctaTo = user ? homeFor(user) : "/signup";
-  const ctaLabel = user ? "Go to my dashboard" : "Get Started — it's free";
+  const ctaLabel = user ? t("landing.heroCtaUser") : t("landing.heroCtaGuest");
 
   const nav = [
-    { href: "#services", label: "Services" },
-    { href: "#how", label: "How it works" },
-    { href: "#partners", label: "Partners" },
+    { href: "#services", label: t("nav.services") },
+    { href: "#how", label: t("nav.howItWorks") },
+    { href: "#partners", label: t("nav.partners") },
   ];
 
   return (
@@ -139,6 +124,7 @@ function Index() {
           </nav>
 
           <div className="hidden items-center gap-3 md:flex">
+            <LanguageSwitcher />
             {user ? (
               <Badge className="rounded-full bg-accent px-3 py-1.5 text-sm text-accent-foreground">
                 <PawPrint className="mr-1 h-3.5 w-3.5" /> Hi, {user.fullName ?? "friend"}!
@@ -146,7 +132,7 @@ function Index() {
             ) : (
               <Button asChild variant="outline" className="rounded-full">
                 <Link to="/login">
-                  <LogIn className="mr-1 h-4 w-4" /> Log in
+                  <LogIn className="mr-1 h-4 w-4" /> {t("common.logIn")}
                 </Link>
               </Button>
             )}
@@ -154,7 +140,7 @@ function Index() {
               asChild
               className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90"
             >
-              <Link to={ctaTo}>{user ? "My dashboard" : "Get Started"}</Link>
+              <Link to={ctaTo}>{user ? t("nav.dashboard") : t("common.getStarted")}</Link>
             </Button>
           </div>
 
@@ -180,16 +166,19 @@ function Index() {
                 {n.label}
               </a>
             ))}
+            <div className="py-1">
+              <LanguageSwitcher />
+            </div>
             {!user && (
               <Button asChild variant="outline" className="mt-2 rounded-full">
                 <Link to="/login" onClick={() => setMenuOpen(false)}>
-                  Log in
+                  {t("common.logIn")}
                 </Link>
               </Button>
             )}
             <Button asChild className="rounded-full">
               <Link to={ctaTo} onClick={() => setMenuOpen(false)}>
-                {user ? "My dashboard" : "Get Started"}
+                {user ? t("nav.dashboard") : t("common.getStarted")}
               </Link>
             </Button>
           </div>
@@ -202,16 +191,13 @@ function Index() {
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-16 md:grid-cols-2 md:py-24">
           <div>
             <Badge className="mb-5 rounded-full border-0 bg-accent/30 px-3 py-1.5 text-foreground">
-              <PawPrint className="mr-1.5 h-3.5 w-3.5" /> All-in-one pet care
+              <PawPrint className="mr-1.5 h-3.5 w-3.5" /> {t("landing.badge")}
             </Badge>
             <h1 className="text-4xl leading-[1.05] font-bold md:text-6xl">
-              Your Pet's <span className="text-primary">Best Friend</span> —{" "}
-              <br className="hidden md:block" />
-              All Services in One Place
+              {t("landing.heroTitle")}
             </h1>
             <p className="mt-5 max-w-xl text-lg text-muted-foreground md:text-xl">
-              Transportation, grooming and sitting — booked in a minute, picked up by a vetted pro,
-              tracked from request to done.
+              {t("landing.heroSubtitle")}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button
@@ -229,7 +215,7 @@ function Index() {
                 variant="outline"
                 className="h-14 rounded-full border-2 px-8 text-base"
               >
-                <a href="#services">Explore Services</a>
+                <a href="#services">{t("landing.exploreServices")}</a>
               </Button>
             </div>
             <div className="mt-8 flex items-center gap-5 text-sm text-muted-foreground">
@@ -244,7 +230,7 @@ function Index() {
                 ))}
               </div>
               <span>
-                <strong className="text-foreground">12,000+</strong> happy pet parents
+                <strong className="text-foreground">12,000+</strong> {t("landing.happyParents")}
               </span>
             </div>
           </div>
@@ -267,10 +253,8 @@ function Index() {
       <section id="services" className="section-pad">
         <div className="mx-auto max-w-7xl px-5">
           <div className="mx-auto mb-12 max-w-2xl text-center">
-            <h2 className="text-3xl md:text-5xl">Everything your pet needs</h2>
-            <p className="mt-4 text-lg text-muted-foreground">
-              Real services, real people, one app. Tap and go.
-            </p>
+            <h2 className="text-3xl md:text-5xl">{t("landing.servicesTitle")}</h2>
+            <p className="mt-4 text-lg text-muted-foreground">{t("landing.servicesSubtitle")}</p>
           </div>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {services.map((s) => (
@@ -295,10 +279,8 @@ function Index() {
       <section id="how" className="section-pad bg-cream/60">
         <div className="mx-auto max-w-5xl px-5">
           <div className="mb-12 text-center">
-            <h2 className="text-3xl md:text-5xl">How it works</h2>
-            <p className="mt-3 text-lg text-muted-foreground">
-              Three steps. No phone tag, no waiting to hear back.
-            </p>
+            <h2 className="text-3xl md:text-5xl">{t("landing.howTitle")}</h2>
+            <p className="mt-3 text-lg text-muted-foreground">{t("landing.howSubtitle")}</p>
           </div>
 
           <div className="grid gap-6 md:grid-cols-3">
@@ -352,10 +334,8 @@ function Index() {
       <section className="section-pad">
         <div className="mx-auto max-w-5xl px-5">
           <div className="mb-10 text-center">
-            <h2 className="text-3xl md:text-5xl">Work with My Friend</h2>
-            <p className="mt-3 text-lg text-muted-foreground">
-              Drive, groom or sit — get jobs from pet parents near you.
-            </p>
+            <h2 className="text-3xl md:text-5xl">{t("landing.workTitle")}</h2>
+            <p className="mt-3 text-lg text-muted-foreground">{t("landing.workSubtitle")}</p>
           </div>
           <div className="grid gap-6 md:grid-cols-3">
             {[
@@ -385,7 +365,7 @@ function Index() {
           </p>
           <div className="mt-6 text-center">
             <Button asChild size="lg" variant="outline" className="h-14 rounded-full border-2 px-8">
-              <Link to="/signup">Apply to join</Link>
+              <Link to="/signup">{t("landing.applyToJoin")}</Link>
             </Button>
           </div>
         </div>
@@ -395,10 +375,8 @@ function Index() {
       <section id="partners" className="section-pad bg-cream/60">
         <div className="mx-auto max-w-7xl px-5">
           <div className="mx-auto mb-12 max-w-2xl text-center">
-            <h2 className="text-3xl md:text-5xl">Trusted Partner Network</h2>
-            <p className="mt-3 text-lg text-muted-foreground">
-              Hand-picked vets, salons, trainers and stores near you.
-            </p>
+            <h2 className="text-3xl md:text-5xl">{t("landing.partnersTitle")}</h2>
+            <p className="mt-3 text-lg text-muted-foreground">{t("landing.partnersSubtitle")}</p>
           </div>
           {isPending ? (
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -450,42 +428,15 @@ function Index() {
         </div>
       </section>
 
-      {/* TESTIMONIALS */}
-      <section className="section-pad bg-gradient-to-br from-secondary/10 via-cream to-primary/10">
-        <div className="mx-auto max-w-7xl px-5">
-          <div className="mb-12 text-center">
-            <h2 className="text-3xl md:text-5xl">Loved by pet parents</h2>
-          </div>
-          <div className="grid gap-6 md:grid-cols-3">
-            {testimonials.map((t) => (
-              <Card key={t.name} className="rounded-3xl border-border/60 p-7">
-                <div className="mb-3 flex gap-1">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="h-4 w-4 fill-primary text-primary" />
-                  ))}
-                </div>
-                <p className="mb-5 text-lg leading-relaxed">"{t.text}"</p>
-                <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-cream text-2xl">
-                    {t.emoji}
-                  </div>
-                  <span className="font-semibold">{t.name}</span>
-                </div>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* TESTIMONIALS — hidden until we have real customer reviews to show. */}
 
       {/* CTA */}
       <section className="section-pad">
         <div className="mx-auto max-w-4xl px-5">
           <Card className="rounded-[2.5rem] border-0 bg-primary p-10 text-center text-primary-foreground shadow-[var(--shadow-pop)] md:p-16">
             <PawPrint className="mx-auto mb-5 h-12 w-12 opacity-90" />
-            <h2 className="mb-4 text-3xl md:text-5xl">Ready to spoil your pet?</h2>
-            <p className="mx-auto mb-8 max-w-xl text-lg opacity-90">
-              Join thousands of happy families using My Friend every day.
-            </p>
+            <h2 className="mb-4 text-3xl md:text-5xl">{t("landing.ctaTitle")}</h2>
+            <p className="mx-auto mb-8 max-w-xl text-lg opacity-90">{t("landing.ctaSubtitle")}</p>
             <Button
               asChild
               size="lg"
@@ -505,12 +456,10 @@ function Index() {
               <img src={logoImg} alt="" width={36} height={36} className="h-9 w-9" />
               <span className="text-xl font-bold">My Friend</span>
             </div>
-            <p className="text-sm text-muted-foreground">
-              All the care your pet deserves, in one friendly place.
-            </p>
+            <p className="text-sm text-muted-foreground">{t("landing.footerTagline")}</p>
           </div>
           <div>
-            <h4 className="mb-3 font-bold">Contact</h4>
+            <h4 className="mb-3 font-bold">{t("landing.contact")}</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li className="flex items-center gap-2">
                 <Phone className="h-4 w-4" /> 1-800-MY-FRIEND
@@ -521,7 +470,7 @@ function Index() {
             </ul>
           </div>
           <div>
-            <h4 className="mb-3 font-bold">Quick links</h4>
+            <h4 className="mb-3 font-bold">{t("landing.quickLinks")}</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
               {nav.map((n) => (
                 <li key={n.href}>
@@ -539,7 +488,8 @@ function Index() {
           </div>
         </div>
         <div className="flex items-center justify-center gap-1.5 border-t border-border/60 py-5 text-center text-sm text-muted-foreground">
-          Made with <Heart className="h-4 w-4 fill-primary text-primary" /> for pets everywhere
+          {t("landing.madeWith")} <Heart className="h-4 w-4 fill-primary text-primary" />{" "}
+          {t("landing.forPets")}
         </div>
       </footer>
     </div>

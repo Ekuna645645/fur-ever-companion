@@ -11,7 +11,10 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { sessionQuery } from "../lib/session";
+import { sessionQuery, langQuery } from "../lib/session";
+import { LanguageProvider } from "../lib/i18n/context";
+import { CartProvider } from "../lib/cart";
+import { SupportWidget } from "../components/support-widget";
 
 function NotFoundComponent() {
   return (
@@ -79,8 +82,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   // ensureQueryData caches it, so client-side navigation doesn't re-hit the
   // auth server every time.
   beforeLoad: async ({ context }) => {
-    const user = await context.queryClient.ensureQueryData(sessionQuery);
-    return { user };
+    const [user, lang] = await Promise.all([
+      context.queryClient.ensureQueryData(sessionQuery),
+      context.queryClient.ensureQueryData(langQuery),
+    ]);
+    return { user, lang };
   },
   head: () => ({
     meta: [
@@ -148,12 +154,17 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
-  const { queryClient } = Route.useRouteContext();
+  const { queryClient, lang } = Route.useRouteContext();
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <LanguageProvider initial={lang}>
+        <CartProvider>
+          {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+          <Outlet />
+          <SupportWidget />
+        </CartProvider>
+      </LanguageProvider>
     </QueryClientProvider>
   );
 }

@@ -13,6 +13,9 @@ import {
 import { countUnread, listNotifications, listReminders } from "@/rpc/notifications";
 import { listAllPartners, listPartners } from "@/rpc/partners";
 import { getHealthReport } from "@/rpc/health";
+import { getOrder, listAllOrders, listAllProducts, listMyOrders, listProducts } from "@/rpc/store";
+import { getMessages, listConversations, listMyConversations } from "@/rpc/chat";
+import { listOutbox } from "@/rpc/messaging";
 
 // Every route reads its data through one of these. Keeping the query keys in a
 // single file is what makes invalidation predictable: a mutation invalidates a
@@ -118,4 +121,59 @@ export const healthQuery = queryOptions({
   queryFn: () => getHealthReport(),
   refetchInterval: 15_000,
   refetchOnWindowFocus: true,
+});
+
+// --- Store ------------------------------------------------------------------
+
+export const productsQuery = queryOptions({
+  queryKey: ["products", "active"],
+  queryFn: () => listProducts(),
+});
+
+export const allProductsQuery = queryOptions({
+  queryKey: ["products", "all"],
+  queryFn: () => listAllProducts(),
+});
+
+export const myOrdersQuery = queryOptions({
+  queryKey: ["orders", "mine"],
+  queryFn: () => listMyOrders(),
+});
+
+export const orderQuery = (orderId: string) =>
+  queryOptions({
+    queryKey: ["orders", "one", orderId],
+    queryFn: () => getOrder({ data: { orderId } }),
+  });
+
+export const allOrdersQuery = queryOptions({
+  queryKey: ["orders", "all"],
+  queryFn: () => listAllOrders(),
+});
+
+// --- Support chat -----------------------------------------------------------
+
+export const myConversationsQuery = queryOptions({
+  queryKey: ["chat", "mine"],
+  queryFn: () => listMyConversations(),
+});
+
+export const messagesQuery = (conversationId: string) =>
+  queryOptions({
+    queryKey: ["chat", "messages", conversationId],
+    queryFn: () => getMessages({ data: { conversationId } }),
+  });
+
+export const conversationsQuery = (status: "open" | "closed" | "all") =>
+  queryOptions({
+    queryKey: ["chat", "console", status],
+    queryFn: () => listConversations({ data: { status } }),
+    refetchInterval: 20_000,
+  });
+
+// --- Messaging outbox (admin) -----------------------------------------------
+
+export const outboxQuery = queryOptions({
+  queryKey: ["outbox"],
+  queryFn: () => listOutbox(),
 });

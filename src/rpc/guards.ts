@@ -60,3 +60,20 @@ export async function requireSuperAdmin() {
 
   return { supabase, user };
 }
+
+// Support operators — plus admins/super-admins, who are operators too.
+export async function requireOperator() {
+  const { supabase, user } = await requireUser();
+
+  const { data, error } = await supabase
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", user.id)
+    .in("role", ["operator", "admin", "super_admin"])
+    .eq("status", "approved")
+    .limit(1);
+
+  if (error || !data || data.length === 0) throw new AuthError("Operators only.");
+
+  return { supabase, user };
+}

@@ -1,14 +1,23 @@
 import {
   Bell,
+  Bone,
+  Box,
   Car,
+  Cookie,
   Footprints,
   GraduationCap,
+  Headset,
   Heart,
   Home,
+  Hospital,
+  Package,
   PawPrint,
+  Pill,
   Scissors,
   ServerCog,
   Shield,
+  ShoppingBag,
+  Sparkles,
   Stethoscope,
   Store,
   Syringe,
@@ -30,12 +39,24 @@ export type Json = string | number | boolean | null | Json[] | { [key: string]: 
 export type AppRole =
   | "super_admin"
   | "admin"
+  | "operator"
   | "customer"
   | "pet_taxi_driver"
   | "pet_groomer"
-  | "pet_sitter";
+  | "pet_sitter"
+  | "pet_walker"
+  | "pet_trainer"
+  | "veterinarian"
+  | "vet_clinic";
 export type RoleStatus = "pending" | "approved" | "rejected";
-export type ServiceType = "pet_taxi" | "grooming" | "sitting";
+export type ServiceType =
+  | "pet_taxi"
+  | "grooming"
+  | "sitting"
+  | "walking"
+  | "training"
+  | "vet_visit"
+  | "clinic";
 export type BookingStatus =
   | "pending"
   | "accepted"
@@ -44,7 +65,15 @@ export type BookingStatus =
   | "cancelled"
   | "declined";
 
-export const PROVIDER_ROLES = ["pet_taxi_driver", "pet_groomer", "pet_sitter"] as const;
+export const PROVIDER_ROLES = [
+  "pet_taxi_driver",
+  "pet_groomer",
+  "pet_sitter",
+  "pet_walker",
+  "pet_trainer",
+  "veterinarian",
+  "vet_clinic",
+] as const;
 export type ProviderRole = (typeof PROVIDER_ROLES)[number];
 
 export const isProviderRole = (role: AppRole): role is ProviderRole =>
@@ -55,12 +84,20 @@ export const SERVICE_FOR_ROLE: Record<ProviderRole, ServiceType> = {
   pet_taxi_driver: "pet_taxi",
   pet_groomer: "grooming",
   pet_sitter: "sitting",
+  pet_walker: "walking",
+  pet_trainer: "training",
+  veterinarian: "vet_visit",
+  vet_clinic: "clinic",
 };
 
 export const ROLE_FOR_SERVICE: Record<ServiceType, ProviderRole> = {
   pet_taxi: "pet_taxi_driver",
   grooming: "pet_groomer",
   sitting: "pet_sitter",
+  walking: "pet_walker",
+  training: "pet_trainer",
+  vet_visit: "veterinarian",
+  clinic: "vet_clinic",
 };
 
 type ServiceMeta = {
@@ -95,6 +132,34 @@ export const SERVICES: Record<ServiceType, ServiceMeta> = {
     tile: "bg-accent/20 text-foreground",
     needsRoute: false,
   },
+  walking: {
+    label: "Dog Walking",
+    tagline: "Friendly walkers to stretch those legs.",
+    icon: Footprints,
+    tile: "bg-primary/10 text-primary",
+    needsRoute: false,
+  },
+  training: {
+    label: "Training",
+    tagline: "Positive, force-free training at your pace.",
+    icon: GraduationCap,
+    tile: "bg-secondary/10 text-secondary",
+    needsRoute: false,
+  },
+  vet_visit: {
+    label: "Vet Visit",
+    tagline: "A vet comes to you — less stress for your pet.",
+    icon: Stethoscope,
+    tile: "bg-accent/20 text-foreground",
+    needsRoute: false,
+  },
+  clinic: {
+    label: "Clinic Visit",
+    tagline: "Book an appointment at a partner clinic.",
+    icon: Hospital,
+    tile: "bg-secondary/10 text-secondary",
+    needsRoute: false,
+  },
 };
 
 export const SERVICE_LIST = Object.keys(SERVICES) as ServiceType[];
@@ -121,9 +186,15 @@ export const ROLES: Record<AppRole, RoleMeta> = {
     icon: Shield,
     home: "/admin",
   },
+  operator: {
+    label: "Support operator",
+    blurb: "Answers customer questions in the support chat.",
+    icon: Headset,
+    home: "/admin/support",
+  },
   customer: {
     label: "Pet parent",
-    blurb: "Book taxis, grooming and sitters for your pets.",
+    blurb: "Book services, shop the store, and care for your pets.",
     icon: PawPrint,
     home: "/app",
   },
@@ -145,10 +216,34 @@ export const ROLES: Record<AppRole, RoleMeta> = {
     icon: Home,
     home: "/provider",
   },
+  pet_walker: {
+    label: "Pet walker",
+    blurb: "Take dogs out for walks around the neighbourhood.",
+    icon: Footprints,
+    home: "/provider",
+  },
+  pet_trainer: {
+    label: "Pet trainer",
+    blurb: "Run training sessions for local pets.",
+    icon: GraduationCap,
+    home: "/provider",
+  },
+  veterinarian: {
+    label: "Veterinarian",
+    blurb: "Provide vet visits at the pet's home.",
+    icon: Stethoscope,
+    home: "/provider",
+  },
+  vet_clinic: {
+    label: "Vet clinic",
+    blurb: "Accept clinic appointments from pet parents.",
+    icon: Hospital,
+    home: "/provider",
+  },
 };
 
-/** Roles a person may pick on the signup form. Admin is granted, never chosen. */
-export const SIGNUP_ROLES: AppRole[] = ["customer", "pet_taxi_driver", "pet_groomer", "pet_sitter"];
+/** The provider roles a partner can choose (multi-select) at signup. */
+export const PARTNER_ROLES = [...PROVIDER_ROLES] as ProviderRole[];
 
 type StatusMeta = { label: string; className: string };
 
@@ -243,6 +338,82 @@ export const PARTNERS: Record<PartnerKind, { label: string; icon: LucideIcon; ti
 };
 
 export const PARTNER_LIST = Object.keys(PARTNERS) as PartnerKind[];
+
+// --- Store, orders, chat, messaging ----------------------------------------
+
+export type ProductCategory =
+  | "toy"
+  | "treat"
+  | "medicine"
+  | "accessory"
+  | "cage"
+  | "decoration"
+  | "food"
+  | "other";
+export type OrderStatus =
+  | "pending_payment"
+  | "paid"
+  | "fulfilling"
+  | "ready"
+  | "completed"
+  | "cancelled"
+  | "refunded";
+export type FulfillmentMethod = "delivery" | "pickup";
+export type ChatStatus = "open" | "closed";
+export type MessageChannel = "sms" | "whatsapp";
+export type MessageStatus = "queued" | "sent" | "failed" | "simulated" | "skipped";
+
+export const PRODUCTS: Record<ProductCategory, { label: string; icon: LucideIcon; tile: string }> =
+  {
+    toy: { label: "Toys", icon: Bone, tile: "bg-primary/10 text-primary" },
+    treat: { label: "Treats", icon: Cookie, tile: "bg-secondary/10 text-secondary" },
+    medicine: { label: "Medicine", icon: Pill, tile: "bg-accent/20 text-accent-foreground" },
+    accessory: { label: "Accessories", icon: ShoppingBag, tile: "bg-primary/10 text-primary" },
+    cage: { label: "Cages", icon: Box, tile: "bg-secondary/10 text-secondary" },
+    decoration: {
+      label: "Decorations",
+      icon: Sparkles,
+      tile: "bg-accent/20 text-accent-foreground",
+    },
+    food: { label: "Food", icon: Utensils, tile: "bg-primary/10 text-primary" },
+    other: { label: "Other", icon: Package, tile: "bg-muted text-muted-foreground" },
+  };
+
+export const PRODUCT_CATEGORY_LIST = Object.keys(PRODUCTS) as ProductCategory[];
+
+export const ORDER_STATUS: Record<OrderStatus, StatusMeta> = {
+  pending_payment: {
+    label: "Awaiting payment",
+    className: "bg-muted text-muted-foreground border-border",
+  },
+  paid: { label: "Paid", className: "bg-secondary/15 text-secondary border-secondary/30" },
+  fulfilling: { label: "Preparing", className: "bg-primary/15 text-primary border-primary/30" },
+  ready: { label: "Ready", className: "bg-primary/15 text-primary border-primary/30" },
+  completed: {
+    label: "Completed",
+    className: "bg-accent/25 text-accent-foreground border-accent/40",
+  },
+  cancelled: {
+    label: "Cancelled",
+    className: "bg-destructive/10 text-destructive border-destructive/25",
+  },
+  refunded: {
+    label: "Refunded",
+    className: "bg-destructive/10 text-destructive border-destructive/25",
+  },
+};
+
+/** Pick the best translation for admin-entered product text, with EN fallback. */
+export function pickTranslation(
+  base: string,
+  ka: string | null | undefined,
+  ru: string | null | undefined,
+  lang: string,
+): string {
+  if (lang === "ka" && ka) return ka;
+  if (lang === "ru" && ru) return ru;
+  return base;
+}
 
 /** "in 2 days", "today at 6:00 PM", "3 days ago" — the mockup's reminder voice. */
 export function relativeWhen(iso: string): string {

@@ -1,27 +1,41 @@
 import type { NavItem } from "@/components/dashboard-shell";
 
-// One definition per role. These used to be copy-pasted into every page, which
-// meant adding a nav item was a nine-file change that silently half-landed.
+// One definition per role. Labels are translation keys (see i18n dictionaries),
+// resolved in DashboardShell so the nav is trilingual.
 
 export const CUSTOMER_NAV: NavItem[] = [
-  { to: "/app", label: "My bookings" },
-  { to: "/app/book", label: "Book a service" },
-  { to: "/app/pets", label: "My pets" },
-  { to: "/app/notifications", label: "Notifications", unreadBadge: true },
-  { to: "/app/partners", label: "Partners" },
+  { to: "/app", labelKey: "nav.myBookings" },
+  { to: "/app/book", labelKey: "nav.book" },
+  { to: "/store", labelKey: "nav.store" },
+  { to: "/app/orders", labelKey: "nav.myOrders" },
+  { to: "/app/pets", labelKey: "nav.myPets" },
+  { to: "/app/notifications", labelKey: "nav.notifications", unreadBadge: true },
+  { to: "/app/partners", labelKey: "nav.partners" },
 ];
 
 export const PROVIDER_NAV: NavItem[] = [
-  { to: "/provider", label: "Job board" },
-  { to: "/app/notifications", label: "Notifications", unreadBadge: true },
+  { to: "/provider", labelKey: "nav.jobBoard" },
+  { to: "/store", labelKey: "nav.store" },
+  { to: "/app/notifications", labelKey: "nav.notifications", unreadBadge: true },
 ];
 
 export const ADMIN_NAV: NavItem[] = [
-  { to: "/admin", label: "Overview" },
-  { to: "/admin/users", label: "Accounts" },
-  { to: "/admin/bookings", label: "Bookings" },
-  { to: "/admin/partners", label: "Partners" },
-  { to: "/admin/activity", label: "Activity" },
+  { to: "/admin", labelKey: "nav.overview" },
+  { to: "/admin/users", labelKey: "nav.accounts" },
+  { to: "/admin/bookings", labelKey: "nav.bookings" },
+  { to: "/admin/orders", labelKey: "nav.orders" },
+  { to: "/admin/products", labelKey: "nav.products" },
+  { to: "/admin/partners", labelKey: "nav.partners" },
+  { to: "/admin/support", labelKey: "nav.support" },
+  { to: "/admin/messages", labelKey: "nav.messages" },
+  { to: "/admin/activity", labelKey: "nav.activity" },
   // DashboardShell hides this from plain admins; only super admins see it.
-  { to: "/admin/health", label: "System health", superAdminOnly: true },
+  { to: "/admin/health", labelKey: "nav.health", superAdminOnly: true },
+];
+
+/** For operators who are not admins: they only get the support console. */
+export const OPERATOR_NAV: NavItem[] = [
+  { to: "/admin/support", labelKey: "nav.support" },
+  { to: "/store", labelKey: "nav.store" },
+  { to: "/app/notifications", labelKey: "nav.notifications", unreadBadge: true },
 ];

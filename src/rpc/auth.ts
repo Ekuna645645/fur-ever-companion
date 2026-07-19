@@ -13,6 +13,8 @@ export type SessionUser = {
   isAdmin: boolean;
   /** Super admin: everything an admin can do, plus the system-health console. */
   isSuperAdmin: boolean;
+  /** Support operator (or admin): can open the support console. */
+  isOperator: boolean;
   /** True for a provider whose application an admin has not approved yet. */
   awaitingApproval: boolean;
 };
@@ -32,6 +34,9 @@ function primaryRole(rows: { role: AppRole; status: RoleStatus }[]): {
 
   const admin = rows.find((r) => r.role === "admin" && r.status === "approved");
   if (admin) return admin;
+
+  const operator = rows.find((r) => r.role === "operator" && r.status === "approved");
+  if (operator) return operator;
 
   const approvedProvider = rows.find((r) => isProviderRole(r.role) && r.status === "approved");
   if (approvedProvider) return approvedProvider;
@@ -66,9 +71,11 @@ export const fetchSession = createServerFn({ method: "GET" }).handler(
       supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
     ]);
 
-    const { role, status } = primaryRole(
-      (roleRows ?? []) as { role: AppRole; status: RoleStatus }[],
-    );
+    const rows = (roleRows ?? []) as { role: AppRole; status: RoleStatus }[];
+    const { role, status } = primaryRole(rows);
+    const isAdmin = role === "admin" || role === "super_admin";
+    const isOperator =
+      isAdmin || rows.some((r) => r.role === "operator" && r.status === "approved");
 
     // Cheap presence tracking for the admin panel. Fire-and-forget: a failed
     // heartbeat must never break the page load.
@@ -84,8 +91,9 @@ export const fetchSession = createServerFn({ method: "GET" }).handler(
       role,
       roleStatus: status,
       // A super admin is an admin with extra reach, so they see the admin UI too.
-      isAdmin: role === "admin" || role === "super_admin",
+      isAdmin,
       isSuperAdmin: role === "super_admin",
+      isOperator,
       awaitingApproval: isProviderRole(role) && status !== "approved",
     };
   },
@@ -121,14 +129,31 @@ export const signIn = createServerFn({ method: "POST" })
     return { ok: true as const };
   });
 
-const signUpInput = credentials.extend({
-  fullName: z.string().min(1, "Please tell us your name."),
-  phone: z.string().optional(),
-  city: z.string().optional(),
-  // Admin is missing on purpose: it is not selectable at signup, and the
-  // database trigger downgrades it to customer even if someone forges it.
-  role: z.enum(["customer", "pet_taxi_driver", "pet_groomer", "pet_sitter"]),
-});
+const PARTNER_ROLE = z.enum([
+  "pet_taxi_driver",
+  "pet_groomer",
+  "pet_sitter",
+  "pet_walker",
+  "pet_trainer",
+  "veterinarian",
+  "vet_clinic",
+]);
+
+const signUpInput = credentials
+  .extend({
+    fullName: z.string().min(1, "Please tell us your name."),
+    phone: z.string().optional(),
+    city: z.string().optional(),
+    // A pet parent becomes a customer; a partner picks one or more provider
+    // roles. Admin/operator/super_admin are never selectable here, and the DB
+    // trigger downgrades anything forged.
+    accountType: z.enum(["customer", "partner"]),
+    roles: z.array(PARTNER_ROLE).optional(),
+  })
+  .refine((v) => v.accountType === "customer" || (v.roles && v.roles.length > 0), {
+    message: "Pick at least one partner role.",
+    path: ["roles"],
+  });
 
 export const signUp = createServerFn({ method: "POST" })
   .validator(signUpInput)
@@ -143,17 +168,20 @@ export const signUp = createServerFn({ method: "POST" })
     // specified in request URL". Letting Supabase fall back to the project's
     // Site URL is the reliable choice — set that to your production domain in
     // the dashboard (see SETUP.md).
+    const isPartner = data.accountType === "partner";
+
     const { data: result, error } = await supabase.auth.signUp({
       email: data.email,
       password: data.password,
       options: {
-        // handle_new_user() reads these to build the profile row and the
-        // requested role in the same transaction as the auth user.
+        // handle_new_user() reads these to build the profile and role rows in
+        // the same transaction as the auth user. A partner sends `roles` (an
+        // array, possibly several); a pet parent sends `role: "customer"`.
         data: {
           full_name: data.fullName,
           phone: data.phone ?? "",
           city: data.city ?? "",
-          role: data.role,
+          ...(isPartner ? { roles: data.roles } : { role: "customer" }),
         },
       },
     });
@@ -170,7 +198,7 @@ export const signUp = createServerFn({ method: "POST" })
     return {
       ok: true as const,
       needsEmailConfirmation,
-      awaitingApproval: data.role !== "customer",
+      awaitingApproval: isPartner,
     };
   });
 

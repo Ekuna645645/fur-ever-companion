@@ -22,9 +22,10 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { ROLES, SERVICES, SERVICE_FOR_ROLE, isProviderRole, type ProviderRole } from "@/lib/domain";
+import { SERVICES, isProviderRole } from "@/lib/domain";
 import { availableJobsQuery, myJobsQuery } from "@/lib/queries";
 import { PROVIDER_NAV } from "@/lib/nav";
+import { useT } from "@/lib/i18n/context";
 import { acceptJob, setBookingStatus, type BookingRow } from "@/rpc/bookings";
 
 export const Route = createFileRoute("/_authed/provider/")({
@@ -66,12 +67,17 @@ function LoadError({ what }: { what: string }) {
 function ProviderDesk() {
   const context = Route.useRouteContext();
   const queryClient = useQueryClient();
+  const { t } = useT();
 
   // The router context types `user` as nullable app-wide; beforeLoad above has
   // already sent anyone without an approved provider account back to /app.
   const user = context.user!;
-  const roleMeta = ROLES[user.role];
-  const serviceMeta = SERVICES[SERVICE_FOR_ROLE[user.role as ProviderRole]];
+  // An account can now hold several approved provider roles (e.g. walker +
+  // trainer). `user.role` is the primary one, and the job pool below already
+  // returns the union of every service they're approved for (RLS handles it),
+  // so the header names the desk by their primary role but keeps the copy
+  // service-agnostic — it stays accurate whether they wear one hat or many.
+  const roleLabel = t(`roles.${user.role}`);
 
   const pool = useQuery(availableJobsQuery);
   const mine = useQuery(myJobsQuery);
@@ -160,8 +166,8 @@ function ProviderDesk() {
   return (
     <DashboardShell user={user} nav={PROVIDER_NAV}>
       <PageHeader
-        title={`${roleMeta.label} desk`}
-        subtitle={`Fresh ${serviceMeta.label} jobs from pet parents near you — grab the ones that fit your day.`}
+        title={`${roleLabel} desk`}
+        subtitle="Fresh jobs from pet parents near you — grab the ones that fit your day."
       />
 
       <Tabs defaultValue="available">

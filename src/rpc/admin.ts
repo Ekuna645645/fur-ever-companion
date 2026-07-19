@@ -77,7 +77,15 @@ export const decideApplication = createServerFn({ method: "POST" })
   .validator(
     z.object({
       userId: z.string().uuid(),
-      role: z.enum(["pet_taxi_driver", "pet_groomer", "pet_sitter"]),
+      role: z.enum([
+        "pet_taxi_driver",
+        "pet_groomer",
+        "pet_sitter",
+        "pet_walker",
+        "pet_trainer",
+        "veterinarian",
+        "vet_clinic",
+      ]),
       status: z.enum(["approved", "rejected"]),
     }),
   )
@@ -91,6 +99,34 @@ export const decideApplication = createServerFn({ method: "POST" })
     });
 
     if (error) return { ok: false as const, message: error.message };
+    return { ok: true as const };
+  });
+
+/** Grant or revoke the support-operator role. Admins only. */
+export const setOperator = createServerFn({ method: "POST" })
+  .validator(z.object({ userId: z.string().uuid(), grant: z.boolean() }))
+  .handler(async ({ data }) => {
+    const { supabase } = await requireAdmin();
+
+    if (data.grant) {
+      const { error } = await supabase.from("user_roles").upsert(
+        {
+          user_id: data.userId,
+          role: "operator",
+          status: "approved",
+          approved_at: new Date().toISOString(),
+        },
+        { onConflict: "user_id,role" },
+      );
+      if (error) return { ok: false as const, message: error.message };
+    } else {
+      const { error } = await supabase
+        .from("user_roles")
+        .delete()
+        .eq("user_id", data.userId)
+        .eq("role", "operator");
+      if (error) return { ok: false as const, message: error.message };
+    }
     return { ok: true as const };
   });
 
