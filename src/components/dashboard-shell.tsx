@@ -73,6 +73,10 @@ export function DashboardShell({
 
   const roleMeta = ROLES[user.role];
 
+  // Staff dashboards identify the person by role, not by their personal name, so
+  // an admin/operator's real name is never shown in the header chrome.
+  const isStaff = user.isAdmin || user.isOperator;
+
   return (
     <div className="min-h-screen bg-background">
       <Toaster position="top-center" richColors />
@@ -109,9 +113,11 @@ export function DashboardShell({
               <roleMeta.icon className="mr-1.5 h-3.5 w-3.5" />
               {t(`roles.${user.role}`)}
             </Badge>
-            <span className="max-w-[14rem] truncate text-sm text-muted-foreground">
-              {user.fullName ?? user.email}
-            </span>
+            {!isStaff && (
+              <span className="max-w-[14rem] truncate text-sm text-muted-foreground">
+                {user.fullName ?? user.email}
+              </span>
+            )}
             <Button
               onClick={handleSignOut}
               variant="outline"
@@ -149,7 +155,7 @@ export function DashboardShell({
             <div className="mt-2 flex items-center justify-between border-t border-border/60 pt-3">
               <span className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">
                 <PawPrint className="h-4 w-4" />
-                {user.fullName ?? user.email}
+                {isStaff ? roleMeta.label : (user.fullName ?? user.email)}
               </span>
               <div className="flex items-center gap-2">
                 <LanguageSwitcher />
