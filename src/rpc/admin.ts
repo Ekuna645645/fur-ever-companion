@@ -192,15 +192,26 @@ export const listRecentActivity = createServerFn({ method: "GET" }).handler(
   async (): Promise<(ActivityRow & { full_name: string | null; email: string | null })[]> => {
     const { supabase } = await requireAdmin();
 
-    const { data, error } = await supabase
-      .from("activity_events")
-      .select("id, user_id, event_type, entity_type, entity_id, path, metadata, created_at")
-      .order("created_at", { ascending: false })
-      .limit(100);
+    const [{ data, error }, { data: superRows }] = await Promise.all([
+      supabase
+        .from("activity_events")
+        .select("id, user_id, event_type, entity_type, entity_id, path, metadata, created_at")
+        .order("created_at", { ascending: false })
+        .limit(150),
+      supabase
+        .from("user_roles")
+        .select("user_id")
+        .eq("role", "super_admin")
+        .eq("status", "approved"),
+    ]);
 
     if (error) throw new Error(error.message);
 
-    const rows = (data ?? []) as unknown as ActivityRow[];
+    // Super admins are invisible in the admin UI — drop their activity.
+    const superIds = new Set((superRows ?? []).map((r) => r.user_id as string));
+    const rows = ((data ?? []) as unknown as ActivityRow[])
+      .filter((r) => !r.user_id || !superIds.has(r.user_id))
+      .slice(0, 100);
     const ids = [...new Set(rows.map((r) => r.user_id).filter(Boolean))] as string[];
 
     // One extra round trip beats a join here: activity_events has no FK-backed
@@ -251,16 +262,26 @@ export const getAdminStats = createServerFn({ method: "GET" }).handler(
     const profiles = (profilesRes.data ?? []) as { id: string }[];
     const b = (bookings.data ?? []) as { status: string }[];
 
+    // Super admins are invisible: exclude them from every count.
+    const superIds = new Set(
+      roles
+        .filter((r) => r.role === "super_admin" && r.status === "approved")
+        .map((r) => r.user_id),
+    );
     const isProvider = (r: AppRole) => (PROVIDER_ROLES as readonly string[]).includes(r);
     const providerUsers = new Set(
-      roles.filter((r) => r.status === "approved" && isProvider(r.role)).map((r) => r.user_id),
+      roles
+        .filter((r) => r.status === "approved" && isProvider(r.role) && !superIds.has(r.user_id))
+        .map((r) => r.user_id),
     );
     const customerUsers = new Set(
-      roles.filter((r) => r.role === "customer" && r.status === "approved").map((r) => r.user_id),
+      roles
+        .filter((r) => r.role === "customer" && r.status === "approved" && !superIds.has(r.user_id))
+        .map((r) => r.user_id),
     );
 
     return {
-      totalUsers: profiles.length,
+      totalUsers: profiles.filter((p) => !superIds.has(p.id)).length,
       customers: customerUsers.size,
       providers: providerUsers.size,
       // One count per pending provider application (what the approvals queue shows).
