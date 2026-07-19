@@ -48,6 +48,19 @@ export async function flushOutboxInternal(): Promise<{ processed: number }> {
 
   let processed = 0;
   for (const msg of queued) {
+    // Atomic claim: stamp sent_at while it's still null. Only one concurrent
+    // flush wins the claim, so a message is never sent twice even if two flushes
+    // overlap. A row that stays claimed-but-queued (crash mid-send) simply isn't
+    // retried automatically — visible in the admin log rather than double-sent.
+    const { data: claimed } = await admin
+      .from("messages_outbox")
+      .update({ sent_at: new Date().toISOString() })
+      .eq("id", msg.id)
+      .eq("status", "queued")
+      .is("sent_at", null)
+      .select("id");
+    if (!claimed || claimed.length === 0) continue;
+
     let status: MessageStatus = "simulated";
     let response = "Simulated — no messaging provider configured.";
 

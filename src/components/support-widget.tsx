@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { MessageCircle, X, Send } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -67,10 +68,17 @@ export function SupportWidget() {
       if (conversationId) return sendMessage({ data: { conversationId, body } });
       return startConversation({ data: { body } });
     },
-    onSuccess: () => {
+    onSuccess: (result) => {
+      // Server fns report failure in the payload; don't clear the box on failure
+      // or the customer loses their message thinking it sent.
+      if (!result.ok) {
+        toast.error(result.message);
+        return;
+      }
       setText("");
       qc.invalidateQueries({ queryKey: ["chat"] });
     },
+    onError: () => toast.error("Couldn't send that just now — please try again."),
   });
 
   // Hidden for logged-out visitors and for staff who answer from the console.

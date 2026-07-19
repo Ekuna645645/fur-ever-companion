@@ -155,6 +155,8 @@ export const acceptJob = createServerFn({ method: "POST" })
     const { error } = await supabase.rpc("accept_booking", { _booking_id: data.bookingId });
 
     if (error) return { ok: false as const, message: error.message };
+    // Accepting enqueued a "your pro accepted" message — send it.
+    void flushOutboxInternal().catch(() => {});
     return { ok: true as const };
   });
 
@@ -176,6 +178,8 @@ export const setBookingStatus = createServerFn({ method: "POST" })
     });
 
     if (error) return { ok: false as const, message: error.message };
+    // Completion (and other transitions) may have enqueued a message — send it.
+    void flushOutboxInternal().catch(() => {});
     return { ok: true as const };
   });
 

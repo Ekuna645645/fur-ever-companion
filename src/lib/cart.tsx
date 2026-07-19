@@ -30,6 +30,11 @@ type CartCtx = {
 
 const Ctx = createContext<CartCtx | null>(null);
 const STORAGE_KEY = "mf_cart_v1";
+// Must match the server's per-line cap in createCheckout (z.number().max(99)).
+const MAX_LINE_QTY = 99;
+
+const clampQty = (qty: number, stock: number) =>
+  Math.max(1, Math.min(qty, MAX_LINE_QTY, stock > 0 ? stock : MAX_LINE_QTY));
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
@@ -55,15 +60,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const add = useCallback((item: Omit<CartItem, "quantity">, qty = 1) => {
     setItems((cur) => {
       const found = cur.find((i) => i.productId === item.productId);
-      const cap = Math.max(item.stock, 0);
       if (found) {
         return cur.map((i) =>
           i.productId === item.productId
-            ? { ...i, ...item, quantity: Math.min(i.quantity + qty, cap || i.quantity + qty) }
+            ? { ...i, ...item, quantity: clampQty(i.quantity + qty, item.stock) }
             : i,
         );
       }
-      return [...cur, { ...item, quantity: Math.min(qty, cap || qty) }];
+      return [...cur, { ...item, quantity: clampQty(qty, item.stock) }];
     });
   }, []);
 
@@ -71,7 +75,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setItems((cur) =>
       qty <= 0
         ? cur.filter((i) => i.productId !== productId)
-        : cur.map((i) => (i.productId === productId ? { ...i, quantity: qty } : i)),
+        : cur.map((i) =>
+            i.productId === productId ? { ...i, quantity: clampQty(qty, i.stock) } : i,
+          ),
     );
   }, []);
 

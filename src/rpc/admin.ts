@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { requireAdmin } from "./guards";
-import type { AppRole, Json, RoleStatus } from "@/lib/domain";
+import { PROVIDER_ROLES, type AppRole, type Json, type RoleStatus } from "@/lib/domain";
 import type { BookingRow } from "./bookings";
 
 export type UserOverviewRow = {
@@ -57,15 +57,18 @@ export const listUsers = createServerFn({ method: "GET" }).handler(
   },
 );
 
-/** Provider applications waiting on a decision. */
+/**
+ * Provider applications waiting on a decision — ONE row per pending role, so a
+ * partner who applied for several roles gets each approved independently
+ * (user_overview collapses to a single role, which hid the siblings).
+ */
 export const listPendingApprovals = createServerFn({ method: "GET" }).handler(
   async (): Promise<UserOverviewRow[]> => {
     const { supabase } = await requireAdmin();
 
     const { data, error } = await supabase
-      .from("user_overview")
+      .from("pending_applications")
       .select(USER_FIELDS)
-      .eq("role_status", "pending")
       .order("created_at", { ascending: true });
 
     if (error) throw new Error(error.message);
@@ -235,21 +238,33 @@ export const getAdminStats = createServerFn({ method: "GET" }).handler(
   async (): Promise<AdminStats> => {
     const { supabase } = await requireAdmin();
 
-    const [users, bookings] = await Promise.all([
-      supabase.from("user_overview").select("role, role_status"),
+    // Count from user_roles directly: a user can hold several roles, so counting
+    // the collapsed user_overview would miss providers and under-count pending
+    // applications (a multi-role partner has several pending rows).
+    const [rolesRes, profilesRes, bookings] = await Promise.all([
+      supabase.from("user_roles").select("user_id, role, status"),
+      supabase.from("profiles").select("id"),
       supabase.from("bookings").select("status"),
     ]);
 
-    const u = (users.data ?? []) as { role: AppRole | null; role_status: RoleStatus | null }[];
+    const roles = (rolesRes.data ?? []) as { user_id: string; role: AppRole; status: RoleStatus }[];
+    const profiles = (profilesRes.data ?? []) as { id: string }[];
     const b = (bookings.data ?? []) as { status: string }[];
 
-    const providerRoles: AppRole[] = ["pet_taxi_driver", "pet_groomer", "pet_sitter"];
+    const isProvider = (r: AppRole) => (PROVIDER_ROLES as readonly string[]).includes(r);
+    const providerUsers = new Set(
+      roles.filter((r) => r.status === "approved" && isProvider(r.role)).map((r) => r.user_id),
+    );
+    const customerUsers = new Set(
+      roles.filter((r) => r.role === "customer" && r.status === "approved").map((r) => r.user_id),
+    );
 
     return {
-      totalUsers: u.length,
-      customers: u.filter((r) => r.role === "customer").length,
-      providers: u.filter((r) => r.role && providerRoles.includes(r.role)).length,
-      pendingApprovals: u.filter((r) => r.role_status === "pending").length,
+      totalUsers: profiles.length,
+      customers: customerUsers.size,
+      providers: providerUsers.size,
+      // One count per pending provider application (what the approvals queue shows).
+      pendingApprovals: roles.filter((r) => r.status === "pending" && isProvider(r.role)).length,
       bookingsTotal: b.length,
       bookingsPending: b.filter((r) => r.status === "pending").length,
       bookingsCompleted: b.filter((r) => r.status === "completed").length,

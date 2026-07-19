@@ -274,11 +274,16 @@ function ApprovalsQueue() {
           />
         ) : (
           <ul className="grid gap-3">
+            {/* A partner can have several pending roles, so key by user+role. */}
             {applications.map((row) => (
               <ApplicationRow
-                key={row.id}
+                key={`${row.id}:${row.role}`}
                 row={row}
-                busy={decide.isPending && decide.variables?.userId === row.id}
+                busy={
+                  decide.isPending &&
+                  decide.variables?.userId === row.id &&
+                  decide.variables?.role === row.role
+                }
                 onDecide={(status) => decide.mutate({ userId: row.id, role: row.role, status })}
               />
             ))}

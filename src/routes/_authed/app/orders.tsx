@@ -24,7 +24,7 @@ import { ORDER_STATUS, formatMoney } from "@/lib/domain";
 import { useT } from "@/lib/i18n/context";
 import { useCart } from "@/lib/cart";
 import { cn } from "@/lib/utils";
-import { confirmCheckout, type OrderRow } from "@/rpc/store";
+import { cancelMyOrder, confirmCheckout, type OrderRow } from "@/rpc/store";
 
 export const Route = createFileRoute("/_authed/app/orders")({
   // Stripe redirects back to /app/orders?checkout=success&session_id=… . Accept
@@ -60,19 +60,34 @@ function OrdersPage() {
     onSuccess: (result) => {
       if (!result.ok) {
         toast.error(result.message);
-        return;
+      } else {
+        cart.clear();
+        queryClient.invalidateQueries({ queryKey: ["orders"] });
+        toast.success(t("store.paymentSuccess"));
       }
-      cart.clear();
-      queryClient.invalidateQueries({ queryKey: ["orders"] });
-      toast.success(t("store.paymentSuccess"));
-    },
-    onError: () => {
-      toast.error("We couldn't confirm your payment just now. Check your orders in a moment.");
-    },
-    // Either way, strip the checkout params so a refresh doesn't re-run this.
-    onSettled: () => {
+      // A definitive answer from Stripe (paid or genuinely not paid): strip the
+      // params so a refresh doesn't re-run it.
       router.navigate({ to: "/app/orders", replace: true });
     },
+    // A THROWN error (network blip verifying with Stripe) — keep the params so a
+    // page refresh retries. The card may already be charged; we must not strand
+    // a paid order by clearing the only way to reconfirm it.
+    onError: () => {
+      toast.error("We couldn't confirm your payment just now. Refresh in a moment to retry.");
+    },
+  });
+
+  const cancelMutation = useMutation({
+    mutationFn: (orderId: string) => cancelMyOrder({ data: { orderId } }),
+    onSuccess: (result) => {
+      if (!result.ok) {
+        toast.error(result.message);
+        return;
+      }
+      queryClient.invalidateQueries({ queryKey: ["orders"] });
+      toast.success("Order cancelled.");
+    },
+    onError: (e) => toast.error(e.message),
   });
 
   useEffect(() => {
@@ -154,6 +169,19 @@ function OrdersPage() {
           {orders.map((order) => (
             <li key={order.id}>
               <OrderCard order={order} lang={lang} />
+              {order.status === "pending_payment" && (
+                <div className="mt-2 flex justify-end">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="rounded-full text-muted-foreground hover:text-destructive"
+                    disabled={cancelMutation.isPending}
+                    onClick={() => cancelMutation.mutate(order.id)}
+                  >
+                    Cancel unpaid order
+                  </Button>
+                </div>
+              )}
             </li>
           ))}
         </ul>

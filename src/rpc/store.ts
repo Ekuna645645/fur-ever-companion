@@ -312,6 +312,16 @@ export const getOrder = createServerFn({ method: "GET" })
     };
   });
 
+/** Customer cancels their own still-unpaid order (abandoned checkout). Restores stock. */
+export const cancelMyOrder = createServerFn({ method: "POST" })
+  .validator(z.object({ orderId: z.string().uuid() }))
+  .handler(async ({ data }) => {
+    const { supabase } = await requireUser();
+    const { error } = await supabase.rpc("cancel_my_order", { _order_id: data.orderId });
+    if (error) return { ok: false as const, message: error.message };
+    return { ok: true as const };
+  });
+
 export const listAllOrders = createServerFn({ method: "GET" }).handler(
   async (): Promise<OrderRow[]> => {
     const { supabase } = await requireAdmin();
