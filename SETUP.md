@@ -1,5 +1,8 @@
 # My Friend — setup
 
+> Getting it running. For how the system is built — architecture, data model,
+> roles, payments, i18n, deployment — see **[ARCHITECTURE.md](ARCHITECTURE.md)**.
+
 Pet-care marketplace: pet parents book taxi / grooming / sitting, and approved
 providers claim the jobs. TanStack Start (SSR) + Supabase (Postgres, Auth, RLS),
 deployed on Vercel.
